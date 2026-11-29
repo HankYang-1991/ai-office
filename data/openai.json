@@ -1,10 +1,10 @@
 {
   "model": "gpt-6.2-astra",
-  "requests_today": 7,
-  "spend_today_usd": 0.643232,
-  "spend_month_usd": 16.903724,
+  "requests_today": 14,
+  "spend_today_usd": 1.261304,
+  "spend_month_usd": 17.521796,
   "monthly_cap_usd": 95.0,
   "month_reset_at": "2026-12-01T00:00:00+08:00",
-  "last_run_at": "2026-11-29T08:31:14+08:00",
+  "last_run_at": "2026-11-29T19:44:17+08:00",
   "last_status": "ok"
 }
