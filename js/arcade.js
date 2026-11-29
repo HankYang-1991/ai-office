@@ -1,9 +1,9 @@
-/* 休息區街機外殼：三個等寬分頁直接開遊戲。純前端，不呼叫 API。 */
+/* 休息區街機外殼：三個內建小遊戲分頁，加上 GIRDERWORKS 卡片。純前端，不呼叫 API。 */
 (function () {
   'use strict';
   const KEY_LAST = 'aiOffice.arcadeLastGame';
-  const ORDER = ['jump', 'catch', 'dash'];
-  const PANE = { jump: 'qjPane', catch: 'ccPane', dash: 'hdPane' };
+  const ORDER = ['jump', 'catch', 'dash', 'girderworks'];
+  const PANE = { jump: 'qjPane', catch: 'ccPane', dash: 'hdPane', girderworks: 'gwPane' };
   const games = [];
   let modal, panel, opener = null, open = false, current = null;
   const byId = () => Object.fromEntries(games.map(g => [g.id, g]));
@@ -50,7 +50,9 @@
       if (tab) { tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1; }
       if (pane) pane.hidden = !on;
     });
-    if (panel) panel.classList.toggle('wide', current === 'dash');
+    if (panel) panel.classList.toggle('wide', current === 'dash' || current === 'girderworks');
+    const muteBtn = document.getElementById('arcadeMute');
+    if (muteBtn) muteBtn.hidden = current === 'girderworks';
     paintTabScores();
     syncMute();
   }

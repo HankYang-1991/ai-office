@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIRDERWORKS · a construction physics sandbox</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1626; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; user-select: none; }
+  noscript { color: #f7efdc; font: 18px system-ui, sans-serif; display: block; padding: 2rem; }
+</style>
+</head>
+<body>
+<a href="../../" style="position:fixed;top:8px;left:8px;z-index:20;padding:6px 10px;border-radius:6px;background:rgba(15,22,38,.82);color:#f7efdc;font:600 13px/1 system-ui,sans-serif;text-decoration:none;border:1px solid #6d7a94;">← AI 辦公室</a>
+<canvas id="game" aria-label="GIRDERWORKS: build bridges, towers and machines from timber, steel and stone, then test them"></canvas>
+<noscript>GIRDERWORKS needs JavaScript.</noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

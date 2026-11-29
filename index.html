@@ -36,7 +36,7 @@
       </div>
       <div class="tgroup game" role="group" aria-label="小遊戲">
         <span class="tg-label">遊戲</span>
-        <button type="button" data-act="arcade" id="gameBtn" class="game-btn" aria-haspopup="dialog" aria-controls="arcadeModal" title="開啟休息區街機（沼王跳跳樂、沼王接咖啡、走廊衝刺）">🎮 <span>小遊戲</span></button>
+        <button type="button" data-act="arcade" id="gameBtn" class="game-btn" aria-haspopup="dialog" aria-controls="arcadeModal" title="開啟休息區街機（沼王跳跳樂、沼王接咖啡、走廊衝刺、GIRDERWORKS）">🎮 <span>小遊戲</span></button>
       </div>
     </div>
     <div class="hstatus">
@@ -110,6 +110,10 @@
       <button type="button" role="tab" class="arcade-tab" id="tab-dash" data-game="dash" aria-selected="false" aria-controls="hdPane" tabindex="-1">
         <span class="at-name">走廊衝刺</span>
         <span class="at-best" id="tabBest-dash"></span>
+      </button>
+      <button type="button" role="tab" class="arcade-tab" id="tab-girderworks" data-game="girderworks" aria-selected="false" aria-controls="gwPane" tabindex="-1">
+        <span class="at-name">GIRDERWORKS</span>
+        <span class="at-best">沙盒</span>
       </button>
     </div>
     <div class="arcade-tools">
@@ -256,6 +260,16 @@
       <span class="qj-padtip">按住蹲　點一下跳</span>
       <button type="button" class="qj-dir" id="hdJump" aria-label="跳躍">跳</button>
     </div>
+    </div>
+    <div class="arcade-pane" id="gwPane" role="tabpanel" aria-labelledby="tab-girderworks" hidden>
+      <article class="gw-card">
+        <img src="games/girderworks/thumb.jpg" alt="GIRDERWORKS 封面：一座木鋼橋正在坍塌" width="800" height="450">
+        <div class="gw-copy">
+          <h3>GIRDERWORKS</h3>
+          <p>木頭與鋼材搭橋蓋塔的物理沙盒遊戲，12 個關卡任務、TNT 爆破</p>
+          <a class="qj-go" href="games/girderworks/">▶ 開始遊戲</a>
+        </div>
+      </article>
     </div>
   </div>
 </div>
