@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-01T12:12:00+08:00",
+  "updated_at": "2026-12-01T21:15:30+08:00",
   "claude": {
     "plan": "Pro",
-    "session_pct": 0,
-    "weekly_pct": 5,
+    "session_pct": 6,
+    "weekly_pct": 8,
     "weekly_reset": "2026-12-06T23:00:00+08:00",
     "claude_code_weekly_pct": 100,
     "status": "On track"
@@ -11,7 +11,7 @@
   "gemini": {
     "plan": "Google AI Pro",
     "current_pct": 0,
-    "current_reset": "2026-12-01T16:54:00+08:00",
+    "current_reset": "2026-12-01T21:54:00+08:00",
     "weekly_pct": 0,
     "weekly_reset": "2026-12-08T10:54:00+08:00"
   }
