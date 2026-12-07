@@ -101,8 +101,8 @@ h2{font-size:14px;margin:0;letter-spacing:.05em}
 .pool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .pool-card{background:var(--panel2);border:2px solid var(--line);border-left-width:4px;border-radius:5px;padding:7px 10px;min-width:0}
 .pool-card.team{border-left-color:var(--gold)}
-.pool-card.codex{border-left-color:#6fb7e8} .pool-card.claude{border-left-color:#d97757} .pool-card.gsub{border-left-color:#4a86e8}
-.pool-card.ag{border-left-color:#35c5b4} .pool-card .pc-note{margin-top:4px;color:var(--muted,#8b93b0)} .pool-card.gapi{border-left-color:#7b6cff} .pool-card.oai{border-left-color:#3ecf8e}
+.pool-card.codex{border-left-color:#6fb7e8} .pool-card.claude{border-left-color:#d97757}
+.pool-card.ag{border-left-color:#35c5b4} .pool-card .pc-note{margin-top:4px;color:var(--muted,#8b93b0)} .pool-card.oai{border-left-color:#3ecf8e}
 .pc-head{display:flex;align-items:baseline;gap:6px;margin-bottom:2px}
 .pc-head b{font-size:13px}
 .q-row{margin-top:5px}

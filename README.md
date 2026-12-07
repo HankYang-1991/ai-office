@@ -68,7 +68,7 @@ python3 scripts/publish_usage.py report.json --no-push   # 只寫檔，不 commi
 1. **預設：Antigravity CLI**（`/home/box/.local/bin/agy`，1.5.25，Hank 的 Google AI Pro 帳號）。不開視窗：`agy -p "任務"`；查額度：`agy usage`。可選 Gemini 4 系列，也可選 Claude Opus 5.5 / Sonnet 5.5。
 2. **第二順位：Claude Code**（`/home/box/.local/bin/claude -p "任務"`，Claude Pro）。Antigravity 額度不夠或不適合時才用。
 3. **Codex（小沼王）：只在 Hank 明確指定時才用**（下個月訂閱可能減少）。網站額度卡與 `check_alerts.py` 的改派建議都不會自動推薦它。
-4. **Gemini CLI 與 Gemini 計算員目前不可用**：AI Studio API 金鑰的預付額度用完（HTTP 402），Google 帳號登入也不再支援 Gemini CLI。網站上 Gemini API 列會標「額度用盡·暫停」，不顯示假的使用數字；補儲值後重新跑 `python3 scripts/gemini_worker.py --publish` 即可恢復。
+4. **Gemini CLI 與 Gemini 計算員 API 目前不可用**：AI Studio API 金鑰的預付額度用完（HTTP 402），Google 帳號登入也不再支援 Gemini CLI。網站已拿掉這兩張沒用到的額度卡（舊的「Gemini Google AI Pro 訂閱」與「Gemini API 計算員免費額度」）。辦公室裡的 **Gemini 計算員角色仍保留**。本機 `scripts/gemini_worker.py` 還在，補儲值後可再呼叫，但預設不會顯示在額度總覽。
 
 額度警戒時 `scripts/check_alerts.py` 的建議順序同上：Antigravity（Gemini 模型）→ Antigravity（Claude/GPT 模型）→ Claude Code。
 
@@ -78,12 +78,11 @@ python3 scripts/publish_usage.py report.json --no-push   # 只寫檔，不 commi
 - 排程（每 2 小時）呼叫：`cd /workspace/ai-office-repo && python3 scripts/publish_antigravity.py`（需要 `AI_OFFICE_GITHUB_TOKEN`）。`--dry-run` 只印出、`--no-push` 只寫檔、`--from-file 輸出檔` 改讀已存的 `agy usage` 輸出（測試用）。
 - 資料超過 6 小時未更新會標「資料過期」。
 
-## Hank 的 Claude / Gemini 訂閱用量
-- 頁面「團隊每週額度」下方並排兩張方案卡（窄螢幕改為上下堆疊）：**Claude Pro** 與 **Gemini（Google AI Pro）**。
-- Claude 顯示五小時／本週／Claude Code 本週百分比與狀態（`On track` → 正常）。五小時為 0% 且有說明時，顯示「下一則訊息開始計算」。
-- Gemini 顯示目前與每週百分比，以及各自的重置時間（台北時間）。
+## Hank 的 Claude 訂閱用量
+- 頁面額度總覽有一張 **Claude Pro** 卡（第二順位：Claude Code），顯示五小時／本週百分比與狀態（`On track` → 正常）。五小時為 0% 且有說明時，顯示「下一則訊息開始計算」。
+- 舊的「Gemini（Google AI Pro）訂閱」卡已拿掉（改由 Antigravity `agy usage` 顯示）。`publish_subscriptions.py` 只發布 claude，輸入裡的 gemini 欄位會被忽略。
 - 來源由 Grok Bot 每日 12:00、21:00（台北時間）寫入 `/workspace/ai-office-usage/usage.json`，再由 `scripts/publish_subscriptions.py` 發布為 `data/subscriptions.json`。
-- 資料超過約 14 小時未更新會標「資料較舊」；檔案缺失或格式無效時隱藏此區塊，不影響團隊／Codex 額度列。
+- 資料超過約 14 小時未更新會標「資料較舊」；檔案缺失或格式無效時隱藏此區塊，不影響團隊／Codex／Antigravity 額度列。
 - 讀取：`curl -s https://hankyang-1991.github.io/ai-office/data/subscriptions.json`
 
 ### 發布訂閱用量（scripts/publish_subscriptions.py）
@@ -103,9 +102,8 @@ python3 scripts/publish_subscriptions.py /workspace/ai-office-usage/usage.json -
 - 網站是公開靜態頁，**不會呼叫 Gemini**。API 金鑰只放在本機環境變數 `GEMINI_API_KEY`（讀取時會去掉首尾空白），不可寫進 repo、日誌或任何 JSON。
 - 使用 Google AI Studio **免費額度**（與頁面上的 Google AI Pro 訂閱卡分開）。免費方案的提示可能會被 Google 用來改進產品。每日請求上限在太平洋時間午夜重置（= 台北時間 16:00）。
 - 本機另有安全上限（預設每日 300 次），計數存在 `/workspace/ai-office-gemini/usage-local.json`（不在 repo 內）。
-- 公開檔 `data/gemini.json` 只含非敏感統計：`model`、`requests_today`、`day_reset_at`、`last_run_at`、`last_status`（`ok` / `rate_limited` / `error` / `out_of_credit`；後者 = HTTP 402 預付額度用完，網站顯示「額度用盡·暫停」且不顯示使用百分比）、`daily_cap`。不含提示或輸出。
-- **目前狀態（2026-12-07）：暫停**——金鑰預付額度用完（402）。
-- 卡片額度列顯示「Gemini API（免費額度）」：今日 N / 上限 次、重置時間，以及模型名稱。檔案缺失或無效時隱藏該列。若 `last_run_at` 在 10 分鐘內，角色會顯示為工作中。
+- 公開檔 `data/gemini.json` 只含非敏感統計：`model`、`requests_today`、`day_reset_at`、`last_run_at`、`last_status`（`ok` / `rate_limited` / `error` / `out_of_credit`；後者 = HTTP 402 預付額度用完）、`daily_cap`。不含提示或輸出。
+- **目前狀態（2026-12-07）：暫停**——金鑰預付額度用完（402）。網站已不再顯示這張額度卡（Hank：沒用到的都拿掉），辦公室角色仍保留。
 
 ### 執行計算（scripts/gemini_worker.py）
 ```bash
@@ -216,15 +214,15 @@ python3 -m http.server 8765
 | `js/app.js` | UI：額度卡片、Agent 列表、群聊、popover、工具列，並提供 `window.AIOffice` API |
 | `data/usage.json` | **共用額度資料**（所有 Agent 讀寫同一份） |
 | `data/usage.schema.json` | usage.json 的 JSON Schema |
-| `data/subscriptions.json` | **Hank 的 Claude / Gemini 訂閱用量**（由 `scripts/publish_subscriptions.py` 發布） |
+| `data/subscriptions.json` | **Hank 的 Claude Pro 訂閱用量**（由 `scripts/publish_subscriptions.py` 發布；只含 claude） |
 | `data/antigravity.json` | **Antigravity（agy）額度**：Gemini 與 Claude/GPT 兩份、各有五小時／每週剩餘 %（由 `scripts/publish_antigravity.py` 發布） |
-| `data/gemini.json` | **Gemini 計算員 API 免費額度統計**（由 `scripts/gemini_worker.py` / `publish_gemini.py` 發布，不含提示或輸出） |
+| `data/gemini.json` | **Gemini 計算員 API 統計**（worker 仍可寫入；網站額度總覽不再顯示此卡） |
 | `data/openai.json` | **量化分析師 OpenAI API 花費統計**（由 `scripts/openai_worker.py` / `publish_openai.py` 發布，不含提示或輸出） |
 | `data/chat.json` | **全員群聊真實紀錄**（由 `scripts/publish_chat.py` 發布，最近 50 輪） |
 | `data/chat.schema.json` | chat.json 的 JSON Schema |
 | `scripts/publish_usage.py` / `scripts/publish_subscriptions.py` / `scripts/publish_chat.py` / `scripts/publish_gemini.py` / `scripts/publish_openai.py` | 發布額度 / 訂閱用量 / 群聊 / Gemini API 統計 / OpenAI API 花費並 push |
 | `scripts/publish_antigravity.py` | 跑 `agy usage` → `data/antigravity.json`，有變才 push |
-| `scripts/gemini_worker.py` | 本機 Gemini 計算員（金鑰不進 repo；目前 AI Studio 額度用盡 402，已暫停） |
+| `scripts/gemini_worker.py` | 本機 Gemini 計算員（金鑰不進 repo；目前 AI Studio 額度用盡 402，已暫停；網站不再顯示額度卡） |
 | `scripts/openai_worker.py` | 本機量化分析師（金鑰不進 repo） |
 | `js/usage-demo.js` | 讀不到 usage.json 時的內建示範資料（由 usage.json 產生） |
 

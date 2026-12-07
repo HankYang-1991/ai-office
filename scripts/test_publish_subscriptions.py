@@ -46,9 +46,7 @@ class SanitizeTests(unittest.TestCase):
         self.assertEqual(out["claude"]["weekly_reset"], "2026-11-22T23:00:00+08:00")
         self.assertNotIn("secret", out["claude"])
         self.assertNotIn("extra", out)
-        self.assertNotIn("token", out["gemini"])
-        self.assertEqual(out["gemini"]["plan"], "Google AI Pro")
-        self.assertEqual(out["gemini"]["current_pct"], 0)
+        self.assertNotIn("gemini", out)
         self.assertIsInstance(out["claude"]["weekly_pct"], int)
         json.loads(dumps(out))
 
@@ -64,7 +62,7 @@ class SanitizeTests(unittest.TestCase):
 
     def test_bool_not_pct(self):
         raw = json.loads(json.dumps(SAMPLE))
-        raw["gemini"]["current_pct"] = True
+        raw["claude"]["session_pct"] = True
         with self.assertRaisesRegex(InputError, "0–100"):
             sanitize(raw)
         self.assertIsNone(valid_pct(True))
@@ -103,9 +101,9 @@ class SanitizeTests(unittest.TestCase):
         with self.assertRaisesRegex(InputError, "claude"):
             sanitize(raw)
         raw = json.loads(json.dumps(SAMPLE))
-        raw["gemini"] = "nope"
-        with self.assertRaisesRegex(InputError, "gemini"):
-            sanitize(raw)
+        raw["gemini"] = "nope"   # 忽略，不當作錯誤
+        out = sanitize(raw)
+        self.assertNotIn("gemini", out)
         raw = json.loads(json.dumps(SAMPLE))
         del raw["updated_at"]
         with self.assertRaisesRegex(InputError, "updated_at"):
@@ -122,9 +120,14 @@ class SanitizeTests(unittest.TestCase):
 
     def test_plan_needs_a_percent(self):
         raw = json.loads(json.dumps(SAMPLE))
-        raw["gemini"] = {"plan": "Google AI Pro"}
+        raw["claude"] = {"plan": "Pro"}
         with self.assertRaisesRegex(InputError, "百分比"):
             sanitize(raw)
+        raw = json.loads(json.dumps(SAMPLE))
+        raw["gemini"] = {"plan": "Google AI Pro"}  # 忽略 Gemini
+        out = sanitize(raw)
+        self.assertNotIn("gemini", out)
+        self.assertEqual(out["claude"]["weekly_pct"], 11)
 
     def test_dry_run_main_no_write(self):
         from publish_subscriptions import main, OUT

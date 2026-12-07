@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """AI 辦公室三層額度預警 + 量化分析師單日暴衝防呆。輸出一份 JSON 報告（stdout）。
 
-讀 data/usage.json、subscriptions.json、antigravity.json、gemini.json、openai.json、history.json；不呼叫 API、不碰金鑰、不寫檔。
+讀 data/usage.json、subscriptions.json、antigravity.json、openai.json、history.json；不呼叫 API、不碰金鑰、不寫檔。
 1) grok-bot 團隊每週共用池：< 75% ok；75–84.9% yellow（只在儀表板顯示）；85–89.9% orange（推播提醒）；
    ≥ 90% red（提醒 + 建議改派，優先順序 Antigravity（agy）→ Claude Code；Codex 只在 Hank 指定時才用，不列入建議），附前 3 大用量
 2) 量化分析師 OpenAI API：今日花費 > $5，或 ≥ 7 日日均的 3 倍 → 暴衝警示；本月 ≥ $80（上限 $95）→ 月額度警示
@@ -32,9 +32,9 @@ ROUTE_NAMES = {"ag_gemini": "Antigravity（agy，Gemini 模型）", "ag_claude":
                "claude": "Claude Code（Claude Pro）"}
 ROUTE_ORDER = list(ROUTE_NAMES)
 SOURCE_OF = {"team": "usage.json", "codex": "usage.json#codex", "claude": "subscriptions.json", "claude_5h": "subscriptions.json",
-             "gemini_sub": "subscriptions.json", "gemini_cur": "subscriptions.json", "ag_gemini": "antigravity.json",
-             "ag_gemini_5h": "antigravity.json", "ag_claude": "antigravity.json", "ag_claude_5h": "antigravity.json"}
-SOURCE_NAME = {"usage.json": "團隊額度（usage.json）", "usage.json#codex": "Codex 額度回報", "subscriptions.json": "Claude / Gemini 訂閱（subscriptions.json）",
+             "ag_gemini": "antigravity.json", "ag_gemini_5h": "antigravity.json",
+             "ag_claude": "antigravity.json", "ag_claude_5h": "antigravity.json"}
+SOURCE_NAME = {"usage.json": "團隊額度（usage.json）", "usage.json#codex": "Codex 額度回報", "subscriptions.json": "Claude 訂閱（subscriptions.json）",
                "antigravity.json": "Antigravity 額度（antigravity.json）"}
 
 

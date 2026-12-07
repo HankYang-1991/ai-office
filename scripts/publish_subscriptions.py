@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""把 Hank 的 Claude / Gemini 訂閱用量寫進 data/subscriptions.json，內容有變才 commit + push。
+"""把 Hank 的 Claude Pro（Claude Code）訂閱用量寫進 data/subscriptions.json，內容有變才 commit + push。
+輸入裡的 gemini 欄位會被忽略（Google AI Pro 訂閱已改由 Antigravity `agy usage` 顯示，不再發布）。
 
 用法：
   python3 scripts/publish_subscriptions.py
@@ -8,7 +9,7 @@
   python3 scripts/publish_subscriptions.py usage.json --no-push    # 只寫檔，不 commit/push
 
 預設讀取 /workspace/ai-office-usage/usage.json（由 Grok Bot 每日 12:00、21:00 台北時間更新）。
-只接受允許的欄位：百分比 0–100、帶時區的 ISO 8601 時間（轉成台北 +08:00）、短字串 ≤40 字；其餘欄位丟棄。
+只發布 claude；gemini 即使出現在輸入裡也會丟棄。只接受允許的欄位：百分比 0–100、帶時區的 ISO 8601 時間（轉成台北 +08:00）、短字串 ≤40 字；其餘欄位丟棄。
 推送需要環境變數 AI_OFFICE_GITHUB_TOKEN（GitHub fine-grained token，ai-office repo Contents: write）。
 """
 import argparse, datetime as dt, json, os, subprocess, sys
@@ -30,15 +31,6 @@ CLAUDE_FIELDS = (
     ("claude_code_weekly_pct", "pct"),
     ("status", "str"),
 )
-GEMINI_FIELDS = (
-    ("plan", "str"),
-    ("current_pct", "pct"),
-    ("current_reset", "time"),
-    ("weekly_pct", "pct"),
-    ("weekly_reset", "time"),
-)
-
-
 class InputError(ValueError):
     pass
 
@@ -122,8 +114,7 @@ def sanitize(raw):
     if upd is None:
         raise InputError(f"updated_at 必須是帶時區的 ISO 8601 時間：{raw.get('updated_at')!r}")
     claude = sanitize_plan(raw.get("claude"), CLAUDE_FIELDS, "claude")
-    gemini = sanitize_plan(raw.get("gemini"), GEMINI_FIELDS, "gemini")
-    return {"updated_at": fmt_time(upd), "claude": claude, "gemini": gemini}
+    return {"updated_at": fmt_time(upd), "claude": claude}
 
 
 def dumps(data):
@@ -146,12 +137,9 @@ def git(*args, check=True):
 
 def summary(data):
     c = data.get("claude") or {}
-    g = data.get("gemini") or {}
     cw = c.get("weekly_pct")
-    gw = g.get("weekly_pct")
     cw_s = f"{cw}%" if cw is not None else "—"
-    gw_s = f"{gw}%" if gw is not None else "—"
-    return f"Claude weekly {cw_s}, Gemini weekly {gw_s}"
+    return f"Claude weekly {cw_s}"
 
 
 def main(argv=None):

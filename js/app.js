@@ -65,7 +65,6 @@
     return out;
   }
   const CLAUDE_FIELDS = { plan: 'str', session_pct: 'pct', session_note: 'str', weekly_pct: 'pct', weekly_reset: 'time', claude_code_weekly_pct: 'pct', status: 'str' };
-  const GEMINI_FIELDS = { plan: 'str', current_pct: 'pct', current_reset: 'time', weekly_pct: 'pct', weekly_reset: 'time' };
   const validSubPct = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100 ? v : null;
   const validIso = v => typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : null;
   const validSubStr = v => typeof v === 'string' && v.length > 0 && v.length <= 40 ? v : null;
@@ -83,9 +82,9 @@
   function validateSubs(j) {
     if (!j || typeof j !== 'object' || Array.isArray(j)) return null;
     const updated_at = validIso(j.updated_at); if (!updated_at) return null;
-    const claude = sanitizeSubPlan(j.claude, CLAUDE_FIELDS), gemini = sanitizeSubPlan(j.gemini, GEMINI_FIELDS);
-    if (!claude && !gemini) return null;
-    return { updated_at, claude, gemini };
+    const claude = sanitizeSubPlan(j.claude, CLAUDE_FIELDS);
+    if (!claude) return null;
+    return { updated_at, claude };
   }
   function validateAntigravity(j) {
     if (!j || typeof j !== 'object' || Array.isArray(j)) return null;
@@ -105,14 +104,6 @@
   const validInt = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v === Math.floor(v) && v >= lo && v <= hi ? v : null;
   const validMoney = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null;
   const validModel = v => typeof v === 'string' && /^[A-Za-z0-9._-]{1,40}$/.test(v) ? v : null;
-  function validateGemini(j) {
-    if (!j || typeof j !== 'object' || Array.isArray(j)) return null;
-    const model = validModel(j.model), requests_today = validInt(j.requests_today, 0, 100000), daily_cap = validInt(j.daily_cap, 1, 100000);
-    const day_reset_at = validIso(j.day_reset_at), last_run_at = validIso(j.last_run_at);
-    const last_status = ['ok', 'rate_limited', 'error', 'out_of_credit'].includes(j.last_status) ? j.last_status : null;
-    if (!model || requests_today == null || daily_cap == null || !day_reset_at || !last_run_at || !last_status) return null;
-    return { model, requests_today, daily_cap, day_reset_at, last_run_at, last_status };
-  }
   function validateOpenAI(j) {
     if (!j || typeof j !== 'object' || Array.isArray(j)) return null;
     const model = validModel(j.model), requests_today = validInt(j.requests_today, 0, 1000000);
@@ -128,7 +119,7 @@
     return { updated_at: validIso(j.updated_at), snapshots: snaps };
   }
 
-  const Live = { usage: null, usageSrc: '', usageErr: '', usageLoadedAt: null, subs: null, antigravity: null, gemini: null, openai: null, chat: null, chatErr: '', history: null };
+  const Live = { usage: null, usageSrc: '', usageErr: '', usageLoadedAt: null, subs: null, antigravity: null, openai: null, chat: null, chatErr: '', history: null };
   async function loadUsage() {
     try { Live.usage = validateUsage(await getJSON(C.usageUrl)); Live.usageSrc = 'file'; Live.usageErr = ''; }
     catch (e) {
@@ -141,11 +132,10 @@
   const keepOld = (key, fn) => async () => { try { const v = fn(await getJSON(C[key + 'Url'])); if (!v) throw new Error('invalid'); Live[key] = v; } catch (e) { /* 保留上次 */ } };
   const loadSubs = async () => { if (!C.subscriptionsUrl) return; try { const v = validateSubs(await getJSON(C.subscriptionsUrl)); if (v) Live.subs = v; } catch (e) {} };
   const loadAntigravity = keepOld('antigravity', validateAntigravity);
-  const loadGemini = keepOld('gemini', validateGemini);
   const loadOpenAI = keepOld('openai', validateOpenAI);
   const loadHistory = keepOld('history', validateHistory);
   async function loadAll() {
-    await Promise.all([loadUsage(), loadSubs(), loadAntigravity(), loadGemini(), loadOpenAI(), loadHistory()]);
+    await Promise.all([loadUsage(), loadSubs(), loadAntigravity(), loadOpenAI(), loadHistory()]);
     refresh();
   }
 
@@ -165,14 +155,14 @@
     if (s.codex) entries.push(Object.assign({ agent_id: 'codex-xiao-zhaowang', provider: 'openai-codex', scope: 'own', unit: '%' }, s.codex));
     return {
       usage: { is_demo: false, generated_at: s.team && s.team.updated_at, entries }, usageSrc: 'file',
-      subs: validateSubs(s.subs), antigravity: validateAntigravity(s.antigravity), gemini: validateGemini(s.gemini_api), openai: validateOpenAI(s.openai),
+      subs: validateSubs(s.subs), antigravity: validateAntigravity(s.antigravity), openai: validateOpenAI(s.openai),
       chat: Live.chat, activeOverride: Array.isArray(s.active) ? s.active : [], snapshotAt: s.t,
     };
   }
   function bundle() {
     const snaps = snapshots();
     if (Replay.idx >= 0 && snaps[Replay.idx]) return snapshotBundle(snaps[Replay.idx]);
-    return { usage: Live.usage, usageSrc: Live.usageSrc, subs: Live.subs, antigravity: Live.antigravity, gemini: Live.gemini, openai: Live.openai, chat: Live.chat };
+    return { usage: Live.usage, usageSrc: Live.usageSrc, subs: Live.subs, antigravity: Live.antigravity, openai: Live.openai, chat: Live.chat };
   }
 
   // ---------- 統一口徑的額度列：條＝已用 %，主標＝已用 %，右下角＝原始數字 ----------
@@ -218,14 +208,6 @@
       if (p) {
         rows.push(poolRow(p, { name: 'OpenAI API 本月', meta: `今日 ${fmtUsd(p.today)} · ${resetMeta(p.reset, detailed)}`, raw: p.raw }));
         if (detailed && B.openai) rows.push(`<div class="u-meta">${esc(B.openai.model)} · 上次執行 ${fmtDate(B.openai.last_run_at)} · 無每日上限、每月硬上限 $${B.openai.monthly_cap_usd}</div>`);
-      }
-      return rows.join('') || '<div class="u-empty">尚無額度資料</div>';
-    }
-    if (id === 'gemini') {
-      const p = pools.gemini_api;
-      if (p) {
-        rows.push(poolRow(p, { meta: p.reset ? resetMeta(p.reset, detailed) : (p.note ? esc(p.note) : '今日尚未使用') }));
-        if (detailed && B.gemini) rows.push(`<div class="u-meta">${esc(B.gemini.model)} · 上次執行 ${fmtDate(B.gemini.last_run_at)} · 與 Google AI Pro 訂閱分開</div>`);
       }
       return rows.join('') || '<div class="u-empty">尚無額度資料</div>';
     }
@@ -278,9 +260,9 @@
     if (B.usageSrc !== 'file') hs.innerHTML = '<i class="dot-s warn"></i>讀不到額度資料，暫時顯示示範數字';
     else hs.innerHTML = `<i class="dot-s ${Live.usageErr && Replay.idx < 0 ? 'warn' : ageH(snapAt) > A.staleHours ? 'old' : 'ok'}"></i>資料快照 <b>${fmtDate(snapAt)}</b>（${fmtAge(snapAt)}）${Live.usageErr && Replay.idx < 0 ? ' · 連線中斷' : ''}`;
     hs.title = '額度 JSON 的快照時間（台北時間）。網站只讀取公開 JSON：唯讀監控，每分鐘自動刷新一次快照。';
-    const src = { usage: snapAt, codex: (built.pools.find(p => p.id === 'codex') || {}).updated, subs: B.subs && B.subs.updated_at, ag: B.antigravity && B.antigravity.updated_at, openai: B.openai && B.openai.last_run_at, gemini: B.gemini && B.gemini.last_run_at };
-    const bits = [['團隊額度', src.usage], ['Codex', src.codex], ['訂閱', src.subs], ['Antigravity', src.ag], ['OpenAI', src.openai], ['Gemini API', src.gemini]].filter(x => x[1])
-      .map(([n, v]) => `<span class="${ageH(v) > A.staleHours && n !== 'OpenAI' && n !== 'Gemini API' ? 'old' : ''}">${n} ${fmtDate(v)}</span>`);
+    const src = { usage: snapAt, codex: (built.pools.find(p => p.id === 'codex') || {}).updated, subs: B.subs && B.subs.updated_at, ag: B.antigravity && B.antigravity.updated_at, openai: B.openai && B.openai.last_run_at };
+    const bits = [['團隊額度', src.usage], ['Codex', src.codex], ['訂閱', src.subs], ['Antigravity', src.ag], ['OpenAI', src.openai]].filter(x => x[1])
+      .map(([n, v]) => `<span class="${ageH(v) > A.staleHours && n !== 'OpenAI' ? 'old' : ''}">${n} ${fmtDate(v)}</span>`);
     $('#snapLayers').innerHTML = `<b>資料快照時間</b>${bits.join('')}<em>${Replay.idx >= 0 ? '（回放中）' : `讀取於 ${Live.usageLoadedAt ? fmtT.format(Live.usageLoadedAt) : '—'}`}</em>`;
   }
 
@@ -300,8 +282,6 @@
     if (pools.ag_gemini || pools.ag_gemini_5h) out.push(card('ag', 'Antigravity · Gemini <span class="muted">預設派工 · agy</span>', poolRow(pools.ag_gemini, { name: '每週' }) + poolRow(pools.ag_gemini_5h, { name: '五小時' })));
     if (pools.ag_claude || pools.ag_claude_5h) out.push(card('ag', 'Antigravity · Claude/GPT <span class="muted">獨立額度池</span>', poolRow(pools.ag_claude, { name: '每週', meta: pools.ag_claude && !pools.ag_claude.reset ? '尚未使用' : undefined }) + poolRow(pools.ag_claude_5h, { name: '五小時', meta: pools.ag_claude_5h && !pools.ag_claude_5h.reset ? '尚未使用' : undefined })));
     if (pools.claude || pools.claude_5h) out.push(card('claude', `Claude ${esc((B.subs && B.subs.claude && B.subs.claude.plan) || '')} <span class="muted">訂閱</span>`, poolRow(pools.claude, { name: '本週' }) + poolRow(pools.claude_5h, { name: '五小時' })));
-    if (pools.gemini_sub || pools.gemini_cur) out.push(card('gsub', `Gemini <span class="muted">${esc((B.subs && B.subs.gemini && B.subs.gemini.plan) || '')} 訂閱</span>`, poolRow(pools.gemini_sub, { name: '每週' }) + poolRow(pools.gemini_cur, { name: '目前時段' })));
-    if (pools.gemini_api) out.push(card('gapi', 'Gemini API <span class="muted">計算員免費額度</span>', poolRow(pools.gemini_api, { meta: pools.gemini_api.reset ? resetMeta(pools.gemini_api.reset, true) : esc(pools.gemini_api.note || '今日尚未使用') })));
     if (pools.openai) out.push(card('oai', 'OpenAI API <span class="muted">量化分析師</span>', poolRow(pools.openai, { name: '本月花費', meta: `今日 ${fmtUsd(pools.openai.today)} · ${resetMeta(pools.openai.reset)}` })));
     $('#poolGrid').innerHTML = out.join('');
     $('#usageBadge').hidden = !(B.usage && B.usage.is_demo);
@@ -418,7 +398,7 @@
     if (!a) { box.innerHTML = '<div class="detail-empty">點地圖上的角色、下方的 Agent 卡片，或上面的頭像，就會在這裡看到詳細資訊；地圖不會被遮住。</div>'; return; }
     const B = lastBundle || bundle(), built = lastBuilt || P.build(B, NOW());
     const d = deptById[a.dept] || {}, s = (D.signals() || {})[a.id] || {};
-    const live = a.id === 'gemini' ? !!B.gemini : a.id === 'gpt' ? !!B.openai : !(B.usage && B.usage.is_demo);
+    const live = a.id === 'gpt' ? !!B.openai : !(B.usage && B.usage.is_demo);
     box.innerHTML = `
       <div class="pv-head" style="--c:${a.color}">
         ${avatarImg(a, 4)}

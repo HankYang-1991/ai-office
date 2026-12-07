@@ -522,7 +522,7 @@
           R(ctx, px + 4, py - 7 + k * 5, 4, 1, c); R(ctx, px + w - 7, py - 7 + k * 5, 2, 1, (Math.floor(now / 300) + k + f.x) % 4 ? '#3a4058' : '#4cd964');
         }
       } else if (f.type === 'opsconsole') {
-        const ids = ['team', 'codex', 'claude', 'gemini_sub', 'gemini_api', 'openai'];
+        const ids = ['team', 'codex', 'claude', 'ag_gemini', 'ag_claude', 'openai'];
         ids.forEach((id, k) => { const p = pools[id]; const bw = w - 6; R(ctx, px + 3, py - 8 + k * 2, bw, 1, '#18222c');
           if (p && typeof p.used === 'number') R(ctx, px + 3, py - 8 + k * 2, Math.max(1, Math.round(bw * p.used / 100)), 1, TIER_LED[p.stale ? 'stale' : p.tier]); });
       } else if (f.type === 'rack') {

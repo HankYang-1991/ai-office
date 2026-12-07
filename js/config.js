@@ -12,11 +12,9 @@ window.OFFICE_CONFIG = {
   speedMul: 1,
   usageUrl: 'data/usage.json',      // 共用額度資料來源（所有 Agent 讀寫同一份）
   usagePollSec: 60,                  // 每隔幾秒重新讀取一次
-  subscriptionsUrl: 'data/subscriptions.json',  // Hank 的 Claude / Gemini 訂閱用量
+  subscriptionsUrl: 'data/subscriptions.json',  // Hank 的 Claude Pro（Claude Code）訂閱用量
   subscriptionsStaleHours: 14,       // 來源每日 12:00、21:00 更新，逾約 14 小時標「資料較舊」
   antigravityUrl: 'data/antigravity.json',  // Antigravity CLI（agy）額度：Gemini 與 Claude/GPT 兩份，約每 2 小時同步
-  geminiUrl: 'data/gemini.json',     // Gemini 計算員的 API 免費額度統計（不含提示或輸出）
-  geminiActiveMin: 10,               // last_run_at 在這幾分鐘內視為工作中
   openaiUrl: 'data/openai.json',     // 量化分析師的 API 花費統計（不含提示、輸出或金鑰）
   openaiActiveMin: 10,               // last_run_at 在這幾分鐘內視為工作中
   chatUrl: 'data/chat.json',        // 全員群聊真實紀錄（唯讀，由 scripts/publish_chat.py 發布）
@@ -141,8 +139,8 @@ window.OFFICE_CONFIG = {
     { type: 'poolrack', x: 33, y: 31, w: 2, h: 2, pool: 'team' },
     { type: 'poolrack', x: 36, y: 31, w: 2, h: 2, pool: 'codex' },
     { type: 'poolrack', x: 39, y: 31, w: 2, h: 2, pool: 'claude' },
-    { type: 'poolrack', x: 42, y: 31, w: 2, h: 2, pool: 'gemini_sub' },
-    { type: 'poolrack', x: 45, y: 31, w: 2, h: 2, pool: 'gemini_api' },
+    { type: 'poolrack', x: 42, y: 31, w: 2, h: 2, pool: 'ag_gemini' },
+    { type: 'poolrack', x: 45, y: 31, w: 2, h: 2, pool: 'ag_claude' },
     { type: 'poolrack', x: 48, y: 31, w: 2, h: 2, pool: 'openai' },
     { type: 'opsconsole', x: 51, y: 31, w: 3, h: 1 },
     { type: 'desk', x: 36, y: 35, w: 3, h: 1, deco: 'blueprint', owner: 'au-penguin' },
@@ -230,9 +228,9 @@ window.OFFICE_CONFIG = {
       reply: '我把這件事排進辦公室的工作流程裡 🐧' },
     { id: 'gemini', name: 'Gemini 計算員', role: '簡單重複運算', short: '計算員', zone: 'ops',
       kind: 'sparkle', color: '#7b6cff', accent: '#c084fc', accessories: ['sparkle'],
-      dept: 'hub', icon: 'sparkle', pools: ['gemini_api'],
+      dept: 'hub', icon: 'sparkle', pools: [],
       seat: [43, 36], weights: { working: 0.7, meeting: 0.1, idle: 0.2 },
-      intro: '我負責簡單、重複的換算、加總與格式整理。使用 Gemini API 免費額度，和頁面上的 Google AI Pro 訂閱是分開的。',
+      intro: '我負責簡單、重複的換算、加總與格式整理。目前 AI Studio 預付額度用完，計算工作暫停中。',
       reply: '我先把數字算清楚，結果放在最前面。' },
     { id: 'gpt', name: '量化分析師', role: '公司財報、技術線型、交易策略、交易所串接', short: '量化', zone: 'quant',
       kind: 'candle', color: '#1a2228', accent: '#3ecf8e', accessories: ['candle'],

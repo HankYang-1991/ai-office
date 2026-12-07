@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """AI 辦公室 v2 額度池口徑（Python 版，規則與 js/pools.js 相同）。
 
-把 data/usage.json、subscriptions.json、antigravity.json、gemini.json、openai.json 換成同一種「已用 %」的池清單，
+把 data/usage.json、subscriptions.json、antigravity.json、openai.json 換成同一種「已用 %」的池清單，
 給 scripts/record_snapshot.py 與 scripts/check_alerts.py 共用。只讀檔，不呼叫任何 API、不讀金鑰。
 """
 import datetime as dt
@@ -16,7 +16,7 @@ SUBS_STALE_HOURS = 14    # 訂閱用量一天只更新 2 次（12:00、21:00）�
 CODEX_STALE_HOURS = 24   # 與 js/codex-state.js 相同
 ACTIVE_HOURS = 6         # 「近期活躍」視窗
 CHARGING = 99
-SOURCES = {"usage": "usage.json", "subs": "subscriptions.json", "gemini": "gemini.json",
+SOURCES = {"usage": "usage.json", "subs": "subscriptions.json",
            "openai": "openai.json", "antigravity": "antigravity.json", "chat": "chat.json", "history": "history.json"}
 
 
@@ -148,7 +148,7 @@ def build_pools(src, now):
                 return None
             rt = parse_time(reset)
             return 0.0 if rt and rt <= now else clamp(v)
-        c, g = s.get("claude") or {}, s.get("gemini") or {}
+        c = s.get("claude") or {}
         if num(c.get("weekly_pct")):
             p = pct(c["weekly_pct"], c.get("weekly_reset"))
             add(id="claude", name=f"Claude {c.get('plan', '')} 本週".replace("  ", " "), used=p, raw=f"剩 {r1(100 - p)}%",
@@ -156,15 +156,6 @@ def build_pools(src, now):
         if num(c.get("session_pct")):
             add(id="claude_5h", minor=True, name="Claude 五小時", used=clamp(c["session_pct"]),
                 raw=f"剩 {r1(100 - clamp(c['session_pct']))}%", updated=s["updated_at"], stale=stale, agents=[])
-        if num(g.get("weekly_pct")):
-            p = pct(g["weekly_pct"], g.get("weekly_reset"))
-            add(id="gemini_sub", name=f"Gemini（{g.get('plan', 'AI Pro')}）每週", used=p, raw=f"剩 {r1(100 - p)}%",
-                reset=g.get("weekly_reset"), updated=s["updated_at"], stale=stale, agents=[])
-        if num(g.get("current_pct")):
-            p = pct(g["current_pct"], g.get("current_reset"))
-            rt = parse_time(g.get("current_reset"))
-            add(id="gemini_cur", minor=True, name="Gemini 目前時段", used=p, raw=f"剩 {r1(100 - p)}%",
-                reset=None if (rt and rt <= now) else g.get("current_reset"), updated=s["updated_at"], stale=stale, agents=[])
     ag = src.get("antigravity")
     if isinstance(ag, dict) and parse_time(ag.get("updated_at")):
         stale = age_h(ag["updated_at"], now) > STALE_HOURS   # 每 2 小時同步一次，沿用 6 小時過期
@@ -184,15 +175,6 @@ def build_pools(src, now):
                 add(id=gid + suffix, minor=minor, name=f"Antigravity · {label} {kname}", short=short + ("" if not suffix else " 5h"),
                     used=used, raw=f"剩 {r1(100 - used)}%", reset=None if (rt and rt <= now) else grp.get(f"{kind}_reset"),
                     updated=ag["updated_at"], stale=stale, agents=[])
-    gm = src.get("gemini")
-    if isinstance(gm, dict) and num(gm.get("daily_cap")) and gm["daily_cap"] > 0:
-        rt = parse_time(gm.get("day_reset_at"))
-        n = 0 if (rt and rt <= now) else int(gm.get("requests_today") or 0)
-        ooc = gm.get("last_status") == "out_of_credit"   # 402：AI Studio 預付額度用完，不顯示假數字
-        add(id="gemini_api", name="Gemini API 今日", used=None if ooc else clamp(n / gm["daily_cap"] * 100),
-            raw="額度用盡（HTTP 402）" if ooc else f"{n}/{gm['daily_cap']} 次",
-            reset=None if (ooc or (rt and rt <= now)) else gm.get("day_reset_at"), updated=gm.get("last_run_at"),
-            limited=gm.get("last_status") == "rate_limited", ooc=ooc, agents=["gemini"])
     o = src.get("openai")
     if isinstance(o, dict) and num(o.get("monthly_cap_usd")) and o["monthly_cap_usd"] > 0:
         mr = parse_time(o.get("month_reset_at"))
@@ -221,17 +203,15 @@ def chat_activity(chat, now, hours=ACTIVE_HOURS):
 
 def active_agents(src, now, prev=None):
     """真實訊號推得的「近期活躍」名單（不猜測）：
-    - 量化分析師 / Gemini 計算員：last_run_at 在 6 小時內
+    - 量化分析師：last_run_at 在 6 小時內
     - codex-小沼王：Codex 額度 6 小時內有回報且未過期
     - 其他團隊成員：和上一筆快照（8 小時內、同一週）相比團隊額度份額有增加
     - 群聊：6 小時內有發言
     """
     act = set()
-    o, g, u = src.get("openai") or {}, src.get("gemini") or {}, src.get("usage")
+    o, u = src.get("openai") or {}, src.get("usage")
     if age_h(o.get("last_run_at"), now) <= ACTIVE_HOURS:
         act.add("gpt")
-    if age_h(g.get("last_run_at"), now) <= ACTIVE_HOURS:
-        act.add("gemini")
     ce = codex_entry(u)
     if ce and codex_state(ce, now) == "fresh" and age_h(ce.get("updated_at"), now) <= ACTIVE_HOURS:
         act.add("codex-xiao-zhaowang")

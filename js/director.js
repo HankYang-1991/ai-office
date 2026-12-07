@@ -1,4 +1,4 @@
-/* v2 狀態驅動：把 usage / openai / gemini / chat / subscriptions / history 的真實訊號換成像素角色的行為
+/* v2 狀態驅動：把 usage / openai / antigravity / chat / subscriptions / history 的真實訊號換成像素角色的行為
  * - 近期活躍 → 回座打字＋頭上冒角色圖示；高負載 → 冒汗、全速打字；額度池滿載/限流 → 走去休息區「充電中」
  * - 群聊接力：Grok Bot → 澳洲企鵝 → 被點名的夥伴（走過去停 2 秒交接，對方亮起工作狀態）
  * - 沒有近期活動的夥伴會定期去休息區（撞球桌、書櫃、販賣機、沙發）走走
@@ -63,7 +63,6 @@
       const s = { hot: false, active: false, load: false, charging: ps.some(p => p.charging), reasons: [], share: sh ? sh.share_pct : null, poolMax };
       let runAt = null;
       if (a.id === 'gpt' && bundle.openai) runAt = bundle.openai.last_run_at;
-      if (a.id === 'gemini' && bundle.gemini) runAt = bundle.gemini.last_run_at;
       if (runAt) {
         const m = ageMin(runAt, now);
         if (m <= HOT_MIN) { s.hot = true; s.reasons.push('剛剛執行 API'); }
