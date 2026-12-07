@@ -3,6 +3,6 @@
   "requests_today": 20,
   "day_reset_at": "2026-11-18T16:00:00+08:00",
   "last_run_at": "2026-11-18T01:12:19+08:00",
-  "last_status": "ok",
+  "last_status": "out_of_credit",
   "daily_cap": 300
 }

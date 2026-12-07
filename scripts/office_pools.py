@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """AI 辦公室 v2 額度池口徑（Python 版，規則與 js/pools.js 相同）。
 
-把 data/usage.json、subscriptions.json、gemini.json、openai.json 換成同一種「已用 %」的池清單，
+把 data/usage.json、subscriptions.json、antigravity.json、gemini.json、openai.json 換成同一種「已用 %」的池清單，
 給 scripts/record_snapshot.py 與 scripts/check_alerts.py 共用。只讀檔，不呼叫任何 API、不讀金鑰。
 """
 import datetime as dt
@@ -17,7 +17,7 @@ CODEX_STALE_HOURS = 24   # 與 js/codex-state.js 相同
 ACTIVE_HOURS = 6         # 「近期活躍」視窗
 CHARGING = 99
 SOURCES = {"usage": "usage.json", "subs": "subscriptions.json", "gemini": "gemini.json",
-           "openai": "openai.json", "chat": "chat.json", "history": "history.json"}
+           "openai": "openai.json", "antigravity": "antigravity.json", "chat": "chat.json", "history": "history.json"}
 
 
 def now_tw():
@@ -165,13 +165,34 @@ def build_pools(src, now):
             rt = parse_time(g.get("current_reset"))
             add(id="gemini_cur", minor=True, name="Gemini 目前時段", used=p, raw=f"剩 {r1(100 - p)}%",
                 reset=None if (rt and rt <= now) else g.get("current_reset"), updated=s["updated_at"], stale=stale, agents=[])
+    ag = src.get("antigravity")
+    if isinstance(ag, dict) and parse_time(ag.get("updated_at")):
+        stale = age_h(ag["updated_at"], now) > STALE_HOURS   # 每 2 小時同步一次，沿用 6 小時過期
+
+        def ag_used(left, reset):
+            if not num(left):
+                return None
+            rt = parse_time(reset)
+            return 0.0 if rt and rt <= now else clamp(100 - left)
+        for key, gid, label, short in (("gemini", "ag_gemini", "Gemini", "AG Gemini"), ("claude_gpt", "ag_claude", "Claude/GPT", "AG Claude/GPT")):
+            grp = ag.get(key) or {}
+            for kind, suffix, kname, minor in (("weekly", "", "每週", False), ("five_hour", "_5h", "五小時", True)):
+                used = ag_used(grp.get(f"{kind}_left_pct"), grp.get(f"{kind}_reset"))
+                if used is None:
+                    continue
+                rt = parse_time(grp.get(f"{kind}_reset"))
+                add(id=gid + suffix, minor=minor, name=f"Antigravity · {label} {kname}", short=short + ("" if not suffix else " 5h"),
+                    used=used, raw=f"剩 {r1(100 - used)}%", reset=None if (rt and rt <= now) else grp.get(f"{kind}_reset"),
+                    updated=ag["updated_at"], stale=stale, agents=[])
     gm = src.get("gemini")
     if isinstance(gm, dict) and num(gm.get("daily_cap")) and gm["daily_cap"] > 0:
         rt = parse_time(gm.get("day_reset_at"))
         n = 0 if (rt and rt <= now) else int(gm.get("requests_today") or 0)
-        add(id="gemini_api", name="Gemini API 今日", used=clamp(n / gm["daily_cap"] * 100), raw=f"{n}/{gm['daily_cap']} 次",
-            reset=None if (rt and rt <= now) else gm.get("day_reset_at"), updated=gm.get("last_run_at"),
-            limited=gm.get("last_status") == "rate_limited", agents=["gemini"])
+        ooc = gm.get("last_status") == "out_of_credit"   # 402：AI Studio 預付額度用完，不顯示假數字
+        add(id="gemini_api", name="Gemini API 今日", used=None if ooc else clamp(n / gm["daily_cap"] * 100),
+            raw="額度用盡（HTTP 402）" if ooc else f"{n}/{gm['daily_cap']} 次",
+            reset=None if (ooc or (rt and rt <= now)) else gm.get("day_reset_at"), updated=gm.get("last_run_at"),
+            limited=gm.get("last_status") == "rate_limited", ooc=ooc, agents=["gemini"])
     o = src.get("openai")
     if isinstance(o, dict) and num(o.get("monthly_cap_usd")) and o["monthly_cap_usd"] > 0:
         mr = parse_time(o.get("month_reset_at"))

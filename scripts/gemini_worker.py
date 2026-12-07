@@ -42,6 +42,7 @@ JSON_HINT = "請只輸出一個 JSON 物件，至少包含 result 欄位，必�
 STATUS_OK = "ok"
 STATUS_RL = "rate_limited"
 STATUS_ERR = "error"
+STATUS_OOC = "out_of_credit"   # HTTP 402：AI Studio 預付額度用完
 PUBLIC_KEYS = ("model", "requests_today", "day_reset_at", "last_run_at", "last_status", "daily_cap")
 
 
@@ -118,7 +119,7 @@ def valid_model(v):
 
 
 def valid_status(v):
-    return v if v in (STATUS_OK, STATUS_RL, STATUS_ERR) else None
+    return v if v in (STATUS_OK, STATUS_RL, STATUS_ERR, STATUS_OOC) else None
 
 
 def valid_nonneg_int(v, lo=0, hi=100000):
@@ -151,7 +152,7 @@ def sanitize_public(raw):
         raise InputError(f"last_run_at 必須是帶時區的 ISO 8601：{raw.get('last_run_at')!r}")
     status = valid_status(raw.get("last_status"))
     if not status:
-        raise InputError(f"last_status 必須是 ok / rate_limited / error：{raw.get('last_status')!r}")
+        raise InputError(f"last_status 必須是 ok / rate_limited / error / out_of_credit：{raw.get('last_status')!r}")
     return {
         "model": model,
         "requests_today": reqs,
@@ -398,6 +399,9 @@ def call_gemini(prompt, models, key, as_json=False, opener=None, max_output_toke
                 "error": f"HTTP {code}",
             }
             continue
+        if code == 402:
+            return {"ok": False, "model": model, "text": None, "status": STATUS_OOC, "http_code": 402,
+                    "error": "HTTP 402：AI Studio 預付額度用完"}
         msg = redact((err or raw or "請求失敗"), key)
         if isinstance(msg, bytes):
             msg = redact(msg.decode("utf-8", "replace"), key)

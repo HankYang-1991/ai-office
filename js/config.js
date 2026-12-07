@@ -14,6 +14,7 @@ window.OFFICE_CONFIG = {
   usagePollSec: 60,                  // 每隔幾秒重新讀取一次
   subscriptionsUrl: 'data/subscriptions.json',  // Hank 的 Claude / Gemini 訂閱用量
   subscriptionsStaleHours: 14,       // 來源每日 12:00、21:00 更新，逾約 14 小時標「資料較舊」
+  antigravityUrl: 'data/antigravity.json',  // Antigravity CLI（agy）額度：Gemini 與 Claude/GPT 兩份，約每 2 小時同步
   geminiUrl: 'data/gemini.json',     // Gemini 計算員的 API 免費額度統計（不含提示或輸出）
   geminiActiveMin: 10,               // last_run_at 在這幾分鐘內視為工作中
   openaiUrl: 'data/openai.json',     // 量化分析師的 API 花費統計（不含提示、輸出或金鑰）

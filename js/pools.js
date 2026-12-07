@@ -1,4 +1,4 @@
-/* v2 額度池口徑統一：把 usage / subscriptions / gemini / openai 四份 JSON 換成同一種「已用 %」
+/* v2 額度池口徑統一：把 usage / subscriptions / antigravity / gemini / openai 五份 JSON 換成同一種「已用 %」
  * 前端（橫幅、卡片、機房燈號、時間軸回放）全部讀這裡的結果；scripts/office_pools.py 是同一套規則的 Python 版。
  * 色階：綠 < 70%、黃 70–85%、紅 > 85%。橫幅：任何池 > 85% 紅、75–85% 黃、其餘綠。
  */
@@ -27,7 +27,7 @@
     return own.find(e => e.slot === 'primary' || e.window === 'primary') || own[0] || null;
   }
 
-  /** bundle = { usage, subs, gemini, openai }；now = 毫秒（回放時為快照時間） */
+  /** bundle = { usage, subs, antigravity, gemini, openai }；now = 毫秒（回放時為快照時間） */
   function build(bundle, now) {
     now = num(now) ? now : Date.now();
     const b = bundle || {}, pools = [];
@@ -79,15 +79,32 @@
           reset: s.gemini.current_reset, updated: s.updated_at, stale, agents: [], src: 'subscriptions.json' });
       }
     }
+    // 3b) Antigravity CLI（agy）：預設派工池。agy usage 給的是「剩餘 %」，這裡換成已用 %；重置時間已過 = 0%
+    const ag = b.antigravity;
+    if (ag && ag.updated_at) {
+      const stale = ageH(ag.updated_at, now) > A.staleHours;   // 約每 2 小時同步，沿用 6 小時過期
+      const used = (left, reset) => !num(left) ? null : (reset && ms(reset) <= now ? 0 : clamp(100 - left));
+      const grp = [['gemini', 'ag_gemini', 'Gemini', 'AG Gemini'], ['claude_gpt', 'ag_claude', 'Claude/GPT', 'AG Claude/GPT']];
+      for (const [key, id, label, short] of grp) {
+        const g = ag[key]; if (!g) continue;
+        for (const [kind, suffix, kname, minor] of [['weekly', '', '每週', false], ['five_hour', '_5h', '五小時', true]]) {
+          const u = used(g[kind + '_left_pct'], g[kind + '_reset']); if (u == null) continue;
+          const reset = g[kind + '_reset'] && ms(g[kind + '_reset']) > now ? g[kind + '_reset'] : null;
+          add({ id: id + suffix, minor, name: `Antigravity · ${label} ${kname}`, short: short + (suffix ? ' 5h' : ''), used: u,
+            raw: `剩 ${r1(100 - u)}%`, reset, updated: ag.updated_at, stale, agents: [], src: 'antigravity.json' });
+        }
+      }
+    }
     // 4) Gemini 計算員 API 免費額度（過了重置時間 = 今天還沒用）
     const g = b.gemini;
     if (g && num(g.daily_cap)) {
       const reset = ms(g.day_reset_at) <= now;
+      const ooc = g.last_status === 'out_of_credit';   // 402：AI Studio 預付額度用完 → 不顯示假百分比
       const n = reset ? 0 : g.requests_today;
-      const p = clamp(n / g.daily_cap * 100);
-      add({ id: 'gemini_api', name: 'Gemini API 今日', short: 'Gem API', used: p, raw: `${n}/${g.daily_cap} 次`,
-        reset: reset ? null : g.day_reset_at, updated: g.last_run_at, stale: false, limited: g.last_status === 'rate_limited',
-        note: reset && g.requests_today ? `上次（${dayKey(ms(g.last_run_at))}）用了 ${g.requests_today} 次，已重置` : '',
+      const p = ooc ? null : clamp(n / g.daily_cap * 100);
+      add({ id: 'gemini_api', name: 'Gemini API 今日', short: 'Gem API', used: p, raw: ooc ? '額度用盡（HTTP 402）' : `${n}/${g.daily_cap} 次`,
+        reset: ooc || reset ? null : g.day_reset_at, updated: g.last_run_at, stale: false, limited: g.last_status === 'rate_limited', ooc,
+        note: ooc ? '預付額度用完，已暫停' : reset && g.requests_today ? `上次（${dayKey(ms(g.last_run_at))}）用了 ${g.requests_today} 次，已重置` : '',
         agents: ['gemini'], src: 'gemini.json' });
     }
     // 5) 量化分析師 OpenAI API（每月硬上限）
@@ -107,7 +124,7 @@
     const live = pools.filter(p => num(p.used) && !p.stale);
     const worst = live.slice().sort((x, y) => y.used - x.used)[0] || null;
     const level = !worst ? 'green' : worst.used > A.bannerRed ? 'red' : worst.used >= A.bannerAmber ? 'amber' : 'green';
-    const headroom = live.filter(p => !p.minor && 100 - p.used > A.headroom && ['gemini_api', 'claude', 'gemini_sub', 'codex'].includes(p.id));
+    const headroom = live.filter(p => !p.minor && 100 - p.used > A.headroom && ['ag_gemini', 'ag_claude', 'claude'].includes(p.id));
     return { pools, worst, level, staleList: pools.filter(p => p.stale), headroom, top3, now };
   }
 

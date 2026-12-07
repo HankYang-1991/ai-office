@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """把目前 data/*.json 的額度狀態存成一筆精簡快照，附加到 data/history.json（網站「今日時間軸」回放用）。
 
-只讀 data/usage.json、subscriptions.json、gemini.json、openai.json、chat.json，不呼叫 API、不碰金鑰。
+只讀 data/usage.json、subscriptions.json、antigravity.json、gemini.json、openai.json、chat.json，不呼叫 API、不碰金鑰。
 - 每筆快照：時間、各池已用 %、OpenAI 今日／本月花費、近期活躍 agent、團隊前 3 大用量，以及回放需要的精簡原始值
 - 只保留最近 48 小時；與上一筆相差不到 --min-gap-min 分鐘（預設 20）就覆蓋上一筆，不重複堆疊
 - openai_daily：每天 OpenAI 花費（取當天看到的最大值，保留 35 天），給 check_alerts.py 算 7 日平均
@@ -54,6 +54,7 @@ def make_snapshot(src, now, prev=None):
                    for e in op.share_entries(u)},
         "codex": pick(ce, ["used", "limit", "reset_at", "updated_at", "stale", "connected", "reported", "slot", "window"]) if ce else None,
         "subs": src.get("subs") if isinstance(src.get("subs"), dict) else None,
+        "antigravity": src.get("antigravity") if isinstance(src.get("antigravity"), dict) else None,
         "gemini_api": pick(src.get("gemini"), ["model", "requests_today", "daily_cap", "day_reset_at", "last_run_at", "last_status"]),
         "openai": pick(o, ["model", "requests_today", "spend_today_usd", "spend_month_usd", "monthly_cap_usd", "month_reset_at", "last_run_at", "last_status"]) if o else None,
     }

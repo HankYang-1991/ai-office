@@ -87,6 +87,21 @@
     if (!claude && !gemini) return null;
     return { updated_at, claude, gemini };
   }
+  function validateAntigravity(j) {
+    if (!j || typeof j !== 'object' || Array.isArray(j)) return null;
+    const updated_at = validIso(j.updated_at); if (!updated_at) return null;
+    const grp = o => {
+      if (!o || typeof o !== 'object') return null;
+      const out = {};
+      for (const k of ['weekly', 'five_hour']) {
+        const pct = validSubPct(o[k + '_left_pct']); if (pct == null) continue;
+        out[k + '_left_pct'] = pct; out[k + '_reset'] = validIso(o[k + '_reset']);
+      }
+      return Object.keys(out).length ? out : null;
+    };
+    const gemini = grp(j.gemini), claude_gpt = grp(j.claude_gpt);
+    return gemini || claude_gpt ? { updated_at, plan: validSubStr(j.plan), gemini, claude_gpt } : null;
+  }
   const validInt = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v === Math.floor(v) && v >= lo && v <= hi ? v : null;
   const validMoney = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null;
   const validModel = v => typeof v === 'string' && /^[A-Za-z0-9._-]{1,40}$/.test(v) ? v : null;
@@ -94,7 +109,7 @@
     if (!j || typeof j !== 'object' || Array.isArray(j)) return null;
     const model = validModel(j.model), requests_today = validInt(j.requests_today, 0, 100000), daily_cap = validInt(j.daily_cap, 1, 100000);
     const day_reset_at = validIso(j.day_reset_at), last_run_at = validIso(j.last_run_at);
-    const last_status = ['ok', 'rate_limited', 'error'].includes(j.last_status) ? j.last_status : null;
+    const last_status = ['ok', 'rate_limited', 'error', 'out_of_credit'].includes(j.last_status) ? j.last_status : null;
     if (!model || requests_today == null || daily_cap == null || !day_reset_at || !last_run_at || !last_status) return null;
     return { model, requests_today, daily_cap, day_reset_at, last_run_at, last_status };
   }
@@ -113,7 +128,7 @@
     return { updated_at: validIso(j.updated_at), snapshots: snaps };
   }
 
-  const Live = { usage: null, usageSrc: '', usageErr: '', usageLoadedAt: null, subs: null, gemini: null, openai: null, chat: null, chatErr: '', history: null };
+  const Live = { usage: null, usageSrc: '', usageErr: '', usageLoadedAt: null, subs: null, antigravity: null, gemini: null, openai: null, chat: null, chatErr: '', history: null };
   async function loadUsage() {
     try { Live.usage = validateUsage(await getJSON(C.usageUrl)); Live.usageSrc = 'file'; Live.usageErr = ''; }
     catch (e) {
@@ -125,11 +140,12 @@
   }
   const keepOld = (key, fn) => async () => { try { const v = fn(await getJSON(C[key + 'Url'])); if (!v) throw new Error('invalid'); Live[key] = v; } catch (e) { /* 保留上次 */ } };
   const loadSubs = async () => { if (!C.subscriptionsUrl) return; try { const v = validateSubs(await getJSON(C.subscriptionsUrl)); if (v) Live.subs = v; } catch (e) {} };
+  const loadAntigravity = keepOld('antigravity', validateAntigravity);
   const loadGemini = keepOld('gemini', validateGemini);
   const loadOpenAI = keepOld('openai', validateOpenAI);
   const loadHistory = keepOld('history', validateHistory);
   async function loadAll() {
-    await Promise.all([loadUsage(), loadSubs(), loadGemini(), loadOpenAI(), loadHistory()]);
+    await Promise.all([loadUsage(), loadSubs(), loadAntigravity(), loadGemini(), loadOpenAI(), loadHistory()]);
     refresh();
   }
 
@@ -149,14 +165,14 @@
     if (s.codex) entries.push(Object.assign({ agent_id: 'codex-xiao-zhaowang', provider: 'openai-codex', scope: 'own', unit: '%' }, s.codex));
     return {
       usage: { is_demo: false, generated_at: s.team && s.team.updated_at, entries }, usageSrc: 'file',
-      subs: validateSubs(s.subs), gemini: validateGemini(s.gemini_api), openai: validateOpenAI(s.openai),
+      subs: validateSubs(s.subs), antigravity: validateAntigravity(s.antigravity), gemini: validateGemini(s.gemini_api), openai: validateOpenAI(s.openai),
       chat: Live.chat, activeOverride: Array.isArray(s.active) ? s.active : [], snapshotAt: s.t,
     };
   }
   function bundle() {
     const snaps = snapshots();
     if (Replay.idx >= 0 && snaps[Replay.idx]) return snapshotBundle(snaps[Replay.idx]);
-    return { usage: Live.usage, usageSrc: Live.usageSrc, subs: Live.subs, gemini: Live.gemini, openai: Live.openai, chat: Live.chat };
+    return { usage: Live.usage, usageSrc: Live.usageSrc, subs: Live.subs, antigravity: Live.antigravity, gemini: Live.gemini, openai: Live.openai, chat: Live.chat };
   }
 
   // ---------- 統一口徑的額度列：條＝已用 %，主標＝已用 %，右下角＝原始數字 ----------
@@ -178,7 +194,7 @@
   const resetMeta = (iso, detailed) => iso ? `重置 ${fmtDate(iso)}${detailed ? `（${fmtLeft(iso)}）` : ''}` : '';
   function poolRow(p, extra) {
     if (!p) return '';
-    const tg = (p.stale ? tag('stale', '資料過期') : '') + (p.charging ? tag('warn', p.limited ? '已限流' : '已滿載') : '');
+    const tg = (p.stale ? tag('stale', '資料過期') : '') + (p.ooc ? tag('warn', '額度用盡·暫停') : p.charging ? tag('warn', p.limited ? '已限流' : '已滿載') : '');
     return qRow(Object.assign({ name: p.name, used: p.used, stale: p.stale, raw: p.raw, meta: resetMeta(p.reset, true), tag: tg }, extra || {}));
   }
 
@@ -235,12 +251,12 @@
     let html = '';
     if (lv === 'red' || lv === 'amber') {
       const red = lv === 'red';
-      const route = built.headroom.map(p => `${p.id === 'gemini_api' ? 'Gemini 計算員' : p.id === 'claude' ? 'Claude' : p.id === 'gemini_sub' ? 'Gemini（AI Pro）' : 'Codex'}（剩 ${fmtNum(100 - p.used)}%）`).join(' / ');
+      const route = built.headroom.map(p => `${p.id === 'ag_gemini' ? 'Antigravity（Gemini）' : p.id === 'ag_claude' ? 'Antigravity（Claude/GPT）' : 'Claude Code'}（剩 ${fmtNum(100 - p.used)}%）`).join(' → ');
       const consumers = w.id === 'team' && top ? `<span class="ab-seg">前 3 大用量：${top}</span>` : (w.agents && w.agents.length ? `<span class="ab-seg">使用者：${w.agents.map(id => esc((cfgById[id] || { short: id }).short)).join('、')}</span>` : '');
       html = `<div class="ab ${lv}">${rp}<b class="ab-title">${red ? '🔴 額度警戒' : '🟡 額度注意'}</b>
         <span class="ab-seg"><b>${esc(w.name)}</b> 已用 <b>${fmtPct(w.used)}</b>（${esc(w.raw)}）${w.reset ? ` · ${resetMeta(w.reset, true)}` : ''}</span>
         ${consumers}
-        ${red ? `<span class="ab-seg ab-route">建議：${route ? `把重複運算改派 ${route}` : '暫停非必要任務，等額度重置'}</span>` : ''}
+        ${red ? `<span class="ab-seg ab-route">建議：${route ? `把重複運算改派（Codex 只在 Hank 指定時才用）${route}` : '暫停非必要任務，等額度重置'}</span>` : ''}
         ${staleTxt ? `<span class="ab-seg ab-stale">${staleTxt}</span>` : ''}</div>`;
       pillEl.hidden = true;
     } else {
@@ -262,8 +278,8 @@
     if (B.usageSrc !== 'file') hs.innerHTML = '<i class="dot-s warn"></i>讀不到額度資料，暫時顯示示範數字';
     else hs.innerHTML = `<i class="dot-s ${Live.usageErr && Replay.idx < 0 ? 'warn' : ageH(snapAt) > A.staleHours ? 'old' : 'ok'}"></i>資料快照 <b>${fmtDate(snapAt)}</b>（${fmtAge(snapAt)}）${Live.usageErr && Replay.idx < 0 ? ' · 連線中斷' : ''}`;
     hs.title = '額度 JSON 的快照時間（台北時間）。網站只讀取公開 JSON：唯讀監控，每分鐘自動刷新一次快照。';
-    const src = { usage: snapAt, codex: (built.pools.find(p => p.id === 'codex') || {}).updated, subs: B.subs && B.subs.updated_at, openai: B.openai && B.openai.last_run_at, gemini: B.gemini && B.gemini.last_run_at };
-    const bits = [['團隊額度', src.usage], ['Codex', src.codex], ['訂閱', src.subs], ['OpenAI', src.openai], ['Gemini API', src.gemini]].filter(x => x[1])
+    const src = { usage: snapAt, codex: (built.pools.find(p => p.id === 'codex') || {}).updated, subs: B.subs && B.subs.updated_at, ag: B.antigravity && B.antigravity.updated_at, openai: B.openai && B.openai.last_run_at, gemini: B.gemini && B.gemini.last_run_at };
+    const bits = [['團隊額度', src.usage], ['Codex', src.codex], ['訂閱', src.subs], ['Antigravity', src.ag], ['OpenAI', src.openai], ['Gemini API', src.gemini]].filter(x => x[1])
       .map(([n, v]) => `<span class="${ageH(v) > A.staleHours && n !== 'OpenAI' && n !== 'Gemini API' ? 'old' : ''}">${n} ${fmtDate(v)}</span>`);
     $('#snapLayers').innerHTML = `<b>資料快照時間</b>${bits.join('')}<em>${Replay.idx >= 0 ? '（回放中）' : `讀取於 ${Live.usageLoadedAt ? fmtT.format(Live.usageLoadedAt) : '—'}`}</em>`;
   }
@@ -280,7 +296,9 @@
         `<div class="stack" title="各 Agent 佔團隊用量">${ranked.map(x => `<i style="width:${x.share_pct}%;background:${cfgById[x.agent_id].color}" title="${esc(cfgById[x.agent_id].name)} ${x.share_pct}%"></i>`).join('')}</div>
          <div class="legend">${ranked.map(x => `<span><i style="background:${cfgById[x.agent_id].color}"></i>${esc(cfgById[x.agent_id].short)} ${x.share_label && String(x.share_label).startsWith('<') ? esc(x.share_label) : fmtNum(x.share_pct)}%</span>`).join('')}</div>`));
     }
-    if (pools.codex) out.push(card('codex', 'Codex <span class="muted">小沼王獨立額度</span>', poolRow(pools.codex, { name: '主要額度' })));
+    if (pools.codex) out.push(card('codex', 'Codex <span class="muted">小沼王獨立額度</span>', poolRow(pools.codex, { name: '主要額度' }) + '<div class="u-meta pc-note">Hank 指定時才用</div>'));
+    if (pools.ag_gemini || pools.ag_gemini_5h) out.push(card('ag', 'Antigravity · Gemini <span class="muted">預設派工 · agy</span>', poolRow(pools.ag_gemini, { name: '每週' }) + poolRow(pools.ag_gemini_5h, { name: '五小時' })));
+    if (pools.ag_claude || pools.ag_claude_5h) out.push(card('ag', 'Antigravity · Claude/GPT <span class="muted">獨立額度池</span>', poolRow(pools.ag_claude, { name: '每週', meta: pools.ag_claude && !pools.ag_claude.reset ? '尚未使用' : undefined }) + poolRow(pools.ag_claude_5h, { name: '五小時', meta: pools.ag_claude_5h && !pools.ag_claude_5h.reset ? '尚未使用' : undefined })));
     if (pools.claude || pools.claude_5h) out.push(card('claude', `Claude ${esc((B.subs && B.subs.claude && B.subs.claude.plan) || '')} <span class="muted">訂閱</span>`, poolRow(pools.claude, { name: '本週' }) + poolRow(pools.claude_5h, { name: '五小時' })));
     if (pools.gemini_sub || pools.gemini_cur) out.push(card('gsub', `Gemini <span class="muted">${esc((B.subs && B.subs.gemini && B.subs.gemini.plan) || '')} 訂閱</span>`, poolRow(pools.gemini_sub, { name: '每週' }) + poolRow(pools.gemini_cur, { name: '目前時段' })));
     if (pools.gemini_api) out.push(card('gapi', 'Gemini API <span class="muted">計算員免費額度</span>', poolRow(pools.gemini_api, { meta: pools.gemini_api.reset ? resetMeta(pools.gemini_api.reset, true) : esc(pools.gemini_api.note || '今日尚未使用') })));

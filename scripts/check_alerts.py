@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """AI 辦公室三層額度預警 + 量化分析師單日暴衝防呆。輸出一份 JSON 報告（stdout）。
 
-讀 data/usage.json、subscriptions.json、gemini.json、openai.json、history.json；不呼叫 API、不碰金鑰、不寫檔。
+讀 data/usage.json、subscriptions.json、antigravity.json、gemini.json、openai.json、history.json；不呼叫 API、不碰金鑰、不寫檔。
 1) grok-bot 團隊每週共用池：< 75% ok；75–84.9% yellow（只在儀表板顯示）；85–89.9% orange（推播提醒）；
-   ≥ 90% red（提醒 + 建議改派到 Gemini / Claude 等還有 > 70% 餘裕的池），附前 3 大用量
+   ≥ 90% red（提醒 + 建議改派，優先順序 Antigravity（agy）→ Claude Code；Codex 只在 Hank 指定時才用，不列入建議），附前 3 大用量
 2) 量化分析師 OpenAI API：今日花費 > $5，或 ≥ 7 日日均的 3 倍 → 暴衝警示；本月 ≥ $80（上限 $95）→ 月額度警示
 3) 其他任何池 ≥ 85%，或資料過期（usage.json > 6 小時；訂閱 > 14 小時）
 
@@ -26,11 +26,16 @@ SPIKE_MULT = 3.0
 MONTH_WARN_USD = 80.0
 OTHER_WARN_PCT = 85.0
 HEADROOM_PCT = 70.0
-ROUTE_NAMES = {"gemini_api": "Gemini 計算員（Gemini API 免費額度）", "claude": "Claude", "gemini_sub": "Gemini（Google AI Pro）",
-               "codex": "codex-小沼王（Codex 獨立額度）"}
+# 派工優先順序：Antigravity（agy）→ Claude Code；Codex（小沼王）只在 Hank 指定時才用，所以不放進建議。
+# Gemini CLI / Gemini 計算員（AI Studio 金鑰預付額度用完，HTTP 402）也不再建議。
+ROUTE_NAMES = {"ag_gemini": "Antigravity（agy，Gemini 模型）", "ag_claude": "Antigravity（agy，Claude/GPT 模型）",
+               "claude": "Claude Code（Claude Pro）"}
+ROUTE_ORDER = list(ROUTE_NAMES)
 SOURCE_OF = {"team": "usage.json", "codex": "usage.json#codex", "claude": "subscriptions.json", "claude_5h": "subscriptions.json",
-             "gemini_sub": "subscriptions.json", "gemini_cur": "subscriptions.json"}
-SOURCE_NAME = {"usage.json": "團隊額度（usage.json）", "usage.json#codex": "Codex 額度回報", "subscriptions.json": "Claude / Gemini 訂閱（subscriptions.json）"}
+             "gemini_sub": "subscriptions.json", "gemini_cur": "subscriptions.json", "ag_gemini": "antigravity.json",
+             "ag_gemini_5h": "antigravity.json", "ag_claude": "antigravity.json", "ag_claude_5h": "antigravity.json"}
+SOURCE_NAME = {"usage.json": "團隊額度（usage.json）", "usage.json#codex": "Codex 額度回報", "subscriptions.json": "Claude / Gemini 訂閱（subscriptions.json）",
+               "antigravity.json": "Antigravity 額度（antigravity.json）"}
 
 
 def agent_names():
@@ -58,9 +63,9 @@ def team_status(pools, top3, names):
     }
     if st == "red":
         out["routing"] = [{"pool": p["id"], "to": ROUTE_NAMES[p["id"]], "remaining_pct": op.r1(100 - p["used"])}
-                          for p in sorted(headroom, key=lambda p: p["used"])]
-        out["message"] = (f"團隊每週額度已用 {used}%（剩 {op.r1(100 - used)}%），建議把重複運算改派給 "
-                          + ("、".join(r["to"] for r in out["routing"]) or "其他還有餘裕的池"))
+                          for p in sorted(headroom, key=lambda p: ROUTE_ORDER.index(p["id"]))]
+        out["message"] = (f"團隊每週額度已用 {used}%（剩 {op.r1(100 - used)}%），建議把重複運算改派（優先順序）："
+                          + (" → ".join(r["to"] for r in out["routing"]) or "其他還有餘裕的池（Codex 只在 Hank 指定時才用）"))
     elif st == "orange":
         out["message"] = f"團隊每週額度已用 {used}%，接近上限，請留意前 3 大用量"
     elif st == "yellow":
