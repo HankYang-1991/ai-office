@@ -70,6 +70,8 @@ python3 scripts/publish_usage.py report.json --no-push   # 只寫檔，不 commi
 3. **Codex（小沼王）：只在 Hank 明確指定時才用**（下個月訂閱可能減少）。網站額度卡與 `check_alerts.py` 的改派建議都不會自動推薦它。
 4. **Gemini CLI 與 Gemini 計算員 API 目前不可用**：AI Studio API 金鑰的預付額度用完（HTTP 402），Google 帳號登入也不再支援 Gemini CLI。網站已拿掉這兩張沒用到的額度卡（舊的「Gemini Google AI Pro 訂閱」與「Gemini API 計算員免費額度」）。辦公室裡的 **Gemini 計算員角色仍保留**。本機 `scripts/gemini_worker.py` 還在，補儲值後可再呼叫，但預設不會顯示在額度總覽。
 
+辦公室角色：**星軌沼王**（`id: xinggui-zhaowang`，程式部）代表 Antigravity（agy），坐在程式部右側書桌；它的角色卡與兩張 Antigravity 額度卡（Gemini、Claude/GPT）互相對應。造型素材由 Antigravity 設計（頭像、立繪），辦公室走路圖是以小沼王的像素身體為底加上光圈、全息護目鏡、軌道星環與 `>_ agy` 終端機。
+
 額度警戒時 `scripts/check_alerts.py` 的建議順序同上：Antigravity（Gemini 模型）→ Antigravity（Claude/GPT 模型）→ Claude Code。
 
 ## Antigravity 額度（scripts/publish_antigravity.py）

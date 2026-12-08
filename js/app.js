@@ -211,6 +211,11 @@
       }
       return rows.join('') || '<div class="u-empty">尚無額度資料</div>';
     }
+    if (id === 'xinggui-zhaowang') {
+      const ag = [['ag_gemini', 'Antigravity · Gemini 每週'], ['ag_gemini_5h', 'Antigravity · Gemini 五小時'], ['ag_claude', 'Antigravity · Claude/GPT 每週'], ['ag_claude_5h', 'Antigravity · Claude/GPT 五小時']];
+      for (const [pid, label] of ag) if (pools[pid]) rows.push(poolRow(pools[pid], { name: label, meta: pools[pid].reset ? resetMeta(pools[pid].reset, detailed) : '尚未使用' }));
+      return rows.join('') || '<div class="u-empty">尚無額度資料</div>';
+    }
     if (!list.length) return '<div class="u-empty">尚無額度資料</div>';
     if (id === 'codex-xiao-zhaowang') {
       const ce = list.find(e => e.scope === 'own' && (e.slot === 'primary' || e.window === 'primary'));
@@ -279,8 +284,8 @@
          <div class="legend">${ranked.map(x => `<span><i style="background:${cfgById[x.agent_id].color}"></i>${esc(cfgById[x.agent_id].short)} ${x.share_label && String(x.share_label).startsWith('<') ? esc(x.share_label) : fmtNum(x.share_pct)}%</span>`).join('')}</div>`));
     }
     if (pools.codex) out.push(card('codex', 'Codex <span class="muted">小沼王獨立額度</span>', poolRow(pools.codex, { name: '主要額度' }) + '<div class="u-meta pc-note">Hank 指定時才用</div>'));
-    if (pools.ag_gemini || pools.ag_gemini_5h) out.push(card('ag', 'Antigravity · Gemini <span class="muted">預設派工 · agy</span>', poolRow(pools.ag_gemini, { name: '每週' }) + poolRow(pools.ag_gemini_5h, { name: '五小時' })));
-    if (pools.ag_claude || pools.ag_claude_5h) out.push(card('ag', 'Antigravity · Claude/GPT <span class="muted">獨立額度池</span>', poolRow(pools.ag_claude, { name: '每週', meta: pools.ag_claude && !pools.ag_claude.reset ? '尚未使用' : undefined }) + poolRow(pools.ag_claude_5h, { name: '五小時', meta: pools.ag_claude_5h && !pools.ag_claude_5h.reset ? '尚未使用' : undefined })));
+    if (pools.ag_gemini || pools.ag_gemini_5h) out.push(card('ag', 'Antigravity · Gemini <span class="muted">星軌沼王 · 預設派工 · agy</span>', poolRow(pools.ag_gemini, { name: '每週' }) + poolRow(pools.ag_gemini_5h, { name: '五小時' })));
+    if (pools.ag_claude || pools.ag_claude_5h) out.push(card('ag', 'Antigravity · Claude/GPT <span class="muted">星軌沼王 · 獨立額度池</span>', poolRow(pools.ag_claude, { name: '每週', meta: pools.ag_claude && !pools.ag_claude.reset ? '尚未使用' : undefined }) + poolRow(pools.ag_claude_5h, { name: '五小時', meta: pools.ag_claude_5h && !pools.ag_claude_5h.reset ? '尚未使用' : undefined })));
     if (pools.claude || pools.claude_5h) out.push(card('claude', `Claude ${esc((B.subs && B.subs.claude && B.subs.claude.plan) || '')} <span class="muted">訂閱</span>`, poolRow(pools.claude, { name: '本週' }) + poolRow(pools.claude_5h, { name: '五小時' })));
     if (pools.openai) out.push(card('oai', 'OpenAI API <span class="muted">量化分析師</span>', poolRow(pools.openai, { name: '本月花費', meta: `今日 ${fmtUsd(pools.openai.today)} · ${resetMeta(pools.openai.reset)}` })));
     $('#poolGrid').innerHTML = out.join('');
@@ -299,9 +304,11 @@
     let html = '';
     // 依列輸出：標頭列 → 卡片列
     const deptRows = []; let acc = [], cnt = 0;
-    for (const h of head) { acc.push(h); cnt += h.n; if (cnt >= 5) { deptRows.push(acc); acc = []; cnt = 0; } }
+    // 一列最多 5 張卡：加入下一個部門會超過 5 張就先換列（11 位成員時：3+2 / 3 / 3）
+    for (const h of head) { if (acc.length && cnt + h.n > 5) { deptRows.push(acc); acc = []; cnt = 0; } acc.push(h); cnt += h.n; if (cnt >= 5) { deptRows.push(acc); acc = []; cnt = 0; } }
     if (acc.length) deptRows.push(acc);
-    html = deptRows.map(r => r.map(({ d, n }) => `<div class="dept-h" style="--dc:${d.color};grid-column:span ${n}"><b>${esc(d.name)}</b><span>${n} 位</span></div>`).join('') +
+    const pad = r => { const n = r.reduce((s, h) => s + h.n, 0); return n < 5 ? `<div class="dept-h dept-pad" style="grid-column:span ${5 - n}"></div>` : ''; };
+    html = deptRows.map(r => r.map(({ d, n }) => `<div class="dept-h" style="--dc:${d.color};grid-column:span ${n}"><b>${esc(d.name)}</b><span>${n} 位</span></div>`).join('') + pad(r) +
       r.flatMap(({ d }) => C.agents.filter(a => a.dept === d.id)).map(cardHTML).join('')).join('');
     const rest = C.agents.filter(a => !deptById[a.dept]); html += rest.map(cardHTML).join('');
     $('#cards').innerHTML = html;
@@ -311,7 +318,7 @@
     $('#detailPicker').addEventListener('click', e => { const b = e.target.closest('.dp-item'); if (b) pick(b.dataset.id, 'picker'); });
     if (ASSETS.artCredit || ASSETS.geminiArtCredit) {
       const ac = $('#artCredit'); ac.hidden = false;
-      ac.textContent = ' · ' + [ASSETS.artCredit && `角色美術：${ASSETS.artCredit}`, ASSETS.geminiArtCredit].filter(Boolean).join(' · ');
+      ac.textContent = ' · ' + [ASSETS.artCredit && `角色美術：${ASSETS.artCredit}`, ASSETS.geminiArtCredit, ASSETS.agyArtCredit].filter(Boolean).join(' · ');
     }
   }
   function cardHTML(a) {

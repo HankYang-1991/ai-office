@@ -19,7 +19,7 @@
 
   // 群聊裡的交接紀錄：每一輪 = Hank → Grok Bot → 澳洲企鵝 → 被點名／有回覆的夥伴
   const nameKeys = C.agents.flatMap(a => [[a.name.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase(), a.id], [a.short.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase(), a.id]])
-    .concat([['gemini', 'gemini'], ['gpt', 'gpt'], ['小沼王', 'codex-xiao-zhaowang'], ['codex', 'codex-xiao-zhaowang']]);
+    .concat([['gemini', 'gemini'], ['agy', 'xinggui-zhaowang'], ['antigravity', 'xinggui-zhaowang'], ['gpt', 'gpt'], ['小沼王', 'codex-xiao-zhaowang'], ['codex', 'codex-xiao-zhaowang']]);
   function mentions(text) {
     const out = new Set();
     for (const m of String(text || '').matchAll(/@([^\s@，,。:：]+)/g)) {

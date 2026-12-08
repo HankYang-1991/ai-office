@@ -25,12 +25,13 @@ window.OFFICE_CONFIG = {
   // 角色立繪 / 頭像 / 走路圖 / 背景音樂。檔案載入失敗時會自動退回程式繪製的像素角色、隱藏音樂按鈕。
   //   avatars:   256×256 PNG；portraits：約 512px 高 PNG；walk：精細版 192×320（64×64 格；欄：站立、左腳、右腳；列：下、左、右、上、坐姿為角色+椅子不含桌子）。舊版 96×128（32×32 格、4 列）仍可依圖片尺寸自動辨識。
   assets: (function () {
-    const ids = ['da-zhuren', 'xiao-zhuren', 'codex-xiao-zhaowang', 'da-zhaowang', 'zhaowang-xiaobao', 'jiantou-xiao-zhaowang', 'grok-bot', 'au-penguin', 'gemini'];
+    const ids = ['da-zhuren', 'xiao-zhuren', 'codex-xiao-zhaowang', 'da-zhaowang', 'zhaowang-xiaobao', 'jiantou-xiao-zhaowang', 'grok-bot', 'au-penguin', 'gemini', 'xinggui-zhaowang'];
     const map = kind => Object.fromEntries(ids.map(id => [id, `assets/characters/${id}-${kind}.png`]));
     return {
       avatars: map('avatar'), portraits: map('portrait'), walk: map('walk'),
       artCredit: '大沼王-漫畫家',
       geminiArtCredit: 'Gemini 計算員造型：Gemini 自繪',
+      agyArtCredit: '星軌沼王造型：Antigravity 設計',
       // 曲目清單：檔案存在才會出現；超過一首時會顯示「換歌」按鈕
       bgm: { volume: 0.5, tracks: [
         { ogg: 'assets/audio/office-bgm.ogg?v=2', mp3: 'assets/audio/office-bgm.mp3?v=2',
@@ -95,6 +96,7 @@ window.OFFICE_CONFIG = {
     // 程式部
     { type: 'desk', x: 33, y: 3, w: 3, h: 1, deco: 'pc2', owner: 'codex-xiao-zhaowang' },
     { type: 'desk', x: 33, y: 7, w: 3, h: 1, deco: 'pc', owner: 'grok-bot' },
+    { type: 'desk', x: 36, y: 4, w: 3, h: 1, deco: 'pc2', owner: 'xinggui-zhaowang' },
     { type: 'rack', x: 38, y: 2, w: 1, h: 2 },
     { type: 'rack', x: 39, y: 2, w: 1, h: 2 },
     { type: 'shelf', x: 39, y: 9, w: 1, h: 2 },
@@ -232,6 +234,12 @@ window.OFFICE_CONFIG = {
       seat: [43, 36], weights: { working: 0.7, meeting: 0.1, idle: 0.2 },
       intro: '我負責簡單、重複的換算、加總與格式整理。目前 AI Studio 預付額度用完，計算工作暫停中。',
       reply: '我先把數字算清楚，結果放在最前面。' },
+    { id: 'xinggui-zhaowang', name: '星軌沼王', role: 'Antigravity 工程師', short: '星軌', zone: 'code',
+      kind: 'blob', color: '#7fd3ff', accent: '#35c5b4', accessories: [],
+      dept: 'code', icon: 'code', pools: ['ag_gemini', 'ag_claude'],
+      seat: [37, 5], weights: { working: 0.7, meeting: 0.15, idle: 0.15 },
+      intro: '總是笑咪咪地無重力懸浮在半空中、面對再棘手的系統崩潰也淡定不慌，擅長以 Google Antigravity CLI（agy）驅動全端架構設計、終端機自動化開發、極速除錯與大規模程式碼重構的「零重力」王牌程式工程師。',
+      reply: '交給我吧～我先把架構拆開，再同時處理幾個重構。' },
     { id: 'gpt', name: '量化分析師', role: '公司財報、技術線型、交易策略、交易所串接', short: '量化', zone: 'quant',
       kind: 'candle', color: '#1a2228', accent: '#3ecf8e', accessories: ['candle'],
       dept: 'code', icon: 'kline', pools: ['openai'],
