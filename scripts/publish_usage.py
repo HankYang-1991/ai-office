@@ -34,7 +34,10 @@ CODEX_ID = "codex-xiao-zhaowang"
 CODEX_NAME = "codex-小沼王"
 STALE_HOURS = 24
 # 報告名稱 → agent_id 的額外別名（自動比對失敗時才用）
-ALIASES = {}
+ALIASES = {
+    # 2026-12-08 起 codex-小沼王 在 Grok Bot 用量報告中改名為 Agent Master -小沼王
+    "Agent Master -小沼王": "codex-xiao-zhaowang",
+}
 
 
 def die(msg):
