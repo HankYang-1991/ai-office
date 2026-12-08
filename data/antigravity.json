@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-08T10:21:20+08:00",
+  "updated_at": "2026-12-08T10:29:23+08:00",
   "plan": "Google AI Pro",
   "gemini": {
     "weekly_left_pct": 87,
     "weekly_reset": "2026-12-14T02:21:22+08:00",
     "five_hour_left_pct": 100,
-    "five_hour_reset": "2026-12-08T15:21:20+08:00"
+    "five_hour_reset": "2026-12-08T15:29:23+08:00"
   },
   "claude_gpt": {
     "weekly_left_pct": 100,
