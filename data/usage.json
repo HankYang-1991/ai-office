@@ -2,12 +2,12 @@
   "schema_version": 1,
   "is_demo": false,
   "source": "Grok Bot 用量報告（每小時更新）",
-  "generated_at": "2026-12-09T12:16:59+08:00",
+  "generated_at": "2026-12-09T18:20:58+08:00",
   "updated_by": "澳洲企鵝",
   "team": {
     "provider": "grok-bot",
     "window": "weekly",
-    "used_pct": 35.9,
+    "used_pct": 36.0,
     "limit": 100,
     "unit": "%",
     "reset_at": "2026-12-12T23:44:00+08:00"
@@ -16,7 +16,7 @@
   "entries": [
     {
       "agent_id": "team",
-      "used": 35.9,
+      "used": 36.0,
       "scope": "team",
       "note": "整個團隊共用的 Grok Bot 每週額度",
       "provider": "grok-bot",
@@ -24,7 +24,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-12T23:44:00+08:00",
-      "updated_at": "2026-12-09T12:16:59+08:00",
+      "updated_at": "2026-12-09T18:20:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -40,7 +40,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-12T23:44:00+08:00",
-      "updated_at": "2026-12-09T12:16:59+08:00",
+      "updated_at": "2026-12-09T18:20:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -56,12 +56,12 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-12T23:44:00+08:00",
-      "updated_at": "2026-12-09T12:16:59+08:00",
+      "updated_at": "2026-12-09T18:20:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
       "agent_id": "codex-xiao-zhaowang",
-      "used": 1.79,
+      "used": 1.8,
       "share_pct": 5.0,
       "share_label": "5",
       "report_name": "Agent Master -小沼王",
@@ -72,7 +72,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-12T23:44:00+08:00",
-      "updated_at": "2026-12-09T12:16:59+08:00",
+      "updated_at": "2026-12-09T18:20:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -111,7 +111,7 @@
     },
     {
       "agent_id": "da-zhaowang",
-      "used": 5.03,
+      "used": 5.04,
       "share_pct": 14.0,
       "share_label": "14",
       "report_name": "大沼王-漫畫家",
@@ -122,12 +122,12 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-12T23:44:00+08:00",
-      "updated_at": "2026-12-09T12:16:59+08:00",
+      "updated_at": "2026-12-09T18:20:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
       "agent_id": "zhaowang-xiaobao",
-      "used": 1.79,
+      "used": 1.8,
       "share_pct": 5.0,
       "share_label": "5",
       "report_name": "沼王小寶-攝影師",
@@ -138,7 +138,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-12T23:44:00+08:00",
-      "updated_at": "2026-12-09T12:16:59+08:00",
+      "updated_at": "2026-12-09T18:20:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -154,12 +154,12 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-12T23:44:00+08:00",
-      "updated_at": "2026-12-09T12:16:59+08:00",
+      "updated_at": "2026-12-09T18:20:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
       "agent_id": "grok-bot",
-      "used": 13.28,
+      "used": 13.32,
       "share_pct": 37.0,
       "share_label": "37",
       "report_name": "Grok Bot",
@@ -170,12 +170,12 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-12T23:44:00+08:00",
-      "updated_at": "2026-12-09T12:16:59+08:00",
+      "updated_at": "2026-12-09T18:20:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
       "agent_id": "au-penguin",
-      "used": 8.62,
+      "used": 8.64,
       "share_pct": 24.0,
       "share_label": "24",
       "report_name": "澳洲企鵝🐧-AI 辦公室城市設計師",
@@ -186,7 +186,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-12T23:44:00+08:00",
-      "updated_at": "2026-12-09T12:16:59+08:00",
+      "updated_at": "2026-12-09T18:20:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -201,7 +201,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-12T23:44:00+08:00",
-      "updated_at": "2026-12-09T12:16:59+08:00",
+      "updated_at": "2026-12-09T18:20:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -216,12 +216,12 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-12T23:44:00+08:00",
-      "updated_at": "2026-12-09T12:16:59+08:00",
+      "updated_at": "2026-12-09T18:20:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
       "agent_id": "gpt",
-      "used": 3.59,
+      "used": 3.6,
       "share_pct": 10.0,
       "share_label": "10",
       "report_name": "量化分析師",
@@ -232,7 +232,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-12T23:44:00+08:00",
-      "updated_at": "2026-12-09T12:16:59+08:00",
+      "updated_at": "2026-12-09T18:20:58+08:00",
       "updated_by": "澳洲企鵝"
     }
   ]
