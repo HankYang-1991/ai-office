@@ -76,40 +76,6 @@
       "updated_by": "澳洲企鵝"
     },
     {
-      "agent_id": "codex-xiao-zhaowang",
-      "provider": "openai-codex",
-      "window": "primary",
-      "used": 5.0,
-      "limit": 100,
-      "unit": "%",
-      "reset_at": "2026-12-15T14:42:35+08:00",
-      "updated_at": "2026-12-08T19:16:45+08:00",
-      "updated_by": "codex-小沼王",
-      "connected": true,
-      "scope": "own",
-      "stale": true,
-      "slot": "primary",
-      "reported": true,
-      "note": "OpenAI Codex 獨立額度（不算在團隊額度內）"
-    },
-    {
-      "agent_id": "codex-xiao-zhaowang",
-      "provider": "openai-codex",
-      "window": "secondary",
-      "used": 0,
-      "limit": null,
-      "unit": "%",
-      "reset_at": null,
-      "updated_at": "2026-12-08T19:16:45+08:00",
-      "updated_by": "codex-小沼王",
-      "connected": false,
-      "scope": "own",
-      "stale": true,
-      "slot": "secondary",
-      "reported": false,
-      "note": "Codex 尚未回報這個時段的額度"
-    },
-    {
       "agent_id": "da-zhaowang",
       "used": 5.25,
       "share_pct": 14.0,
@@ -234,6 +200,40 @@
       "reset_at": "2026-12-12T23:44:00+08:00",
       "updated_at": "2026-12-09T22:26:55+08:00",
       "updated_by": "澳洲企鵝"
+    },
+    {
+      "agent_id": "codex-xiao-zhaowang",
+      "provider": "openai-codex",
+      "window": "primary",
+      "used": 20.0,
+      "limit": 100,
+      "unit": "%",
+      "reset_at": "2026-12-15T14:42:35+08:00",
+      "updated_at": "2026-12-10T02:08:44+08:00",
+      "updated_by": "codex-小沼王",
+      "connected": true,
+      "scope": "own",
+      "stale": false,
+      "slot": "primary",
+      "reported": true,
+      "note": "OpenAI Codex 獨立額度（不算在團隊額度內）"
+    },
+    {
+      "agent_id": "codex-xiao-zhaowang",
+      "provider": "openai-codex",
+      "window": "secondary",
+      "used": 0,
+      "limit": null,
+      "unit": "%",
+      "reset_at": null,
+      "updated_at": "2026-12-10T02:08:44+08:00",
+      "updated_by": "codex-小沼王",
+      "connected": false,
+      "scope": "own",
+      "stale": false,
+      "slot": "secondary",
+      "reported": false,
+      "note": "Codex 尚未回報這個時段的額度"
     }
   ]
 }
