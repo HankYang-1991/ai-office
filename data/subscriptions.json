@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-08T21:17:40+08:00",
+  "updated_at": "2026-12-09T12:14:48+08:00",
   "claude": {
     "plan": "Pro",
-    "session_pct": 0,
+    "session_pct": 1,
     "weekly_pct": 5,
     "weekly_reset": "2026-12-13T23:00:00+08:00",
-    "claude_code_weekly_pct": 100,
+    "claude_code_weekly_pct": 98,
     "status": "Fresh week"
   }
 }
