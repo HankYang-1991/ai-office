@@ -25,7 +25,7 @@ AGY = os.environ.get("AGY_BIN", "/home/box/.local/bin/agy")
 HEARTBEAT_H = 3
 GROUPS = {"gemini models": "gemini", "claude and gpt models": "claude_gpt"}
 KINDS = {"five hour limit remaining": "five_hour", "weekly limit remaining": "weekly"}
-LINE = re.compile(r"^(?P<g>.+?)\t(?P<k>.+?)\t(?P<pct>\d+(?:\.\d+)?)%\t(?P<t>\S+)\s*$")
+LINE = re.compile(r"^(?P<g>.+?)\t(?P<k>.+?)\t(?P<pct>\d+(?:\.\d+)?)%(?:\t(?P<t>\S*))?\s*$")
 
 
 def parse_usage(text):
