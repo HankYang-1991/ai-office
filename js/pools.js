@@ -1,4 +1,5 @@
-/* v2 額度池口徑統一：把 usage / subscriptions / antigravity / openai 四份 JSON 換成同一種「已用 %」
+/* v2 額度池口徑統一：把 usage（Codex）與 antigravity（Gemini）換成同一種「已用 %」
+ * 2026-12 Grok Bot 交接後只留 Codex 與 Antigravity · Gemini 兩個池；團隊池、Claude 訂閱、AG Claude/GPT、OpenAI 已拿掉。
  * 前端（橫幅、卡片、機房燈號、時間軸回放）全部讀這裡的結果；scripts/office_pools.py 是同一套規則的 Python 版。
  * 色階：綠 < 70%、黃 70–85%、紅 > 85%。橫幅：任何池 > 85% 紅、75–85% 黃、其餘綠。
  */
@@ -33,16 +34,7 @@
     const b = bundle || {}, pools = [];
     const add = p => { p.tier = p.stale ? 'stale' : tier(p.used); pools.push(p); return p; };
     const u = b.usage;
-    // 1) Grok Bot 團隊每週共用池
-    const t = teamEntry(u);
-    let top3 = [];
-    if (t && u && !u.is_demo && num(t.used)) {
-      const upd = t.updated_at || u.generated_at;
-      const shares = shareEntries(u).sort((x, y) => y.share_pct - x.share_pct);
-      top3 = shares.slice(0, 3).map(e => ({ id: e.agent_id, share: e.share_pct, label: e.share_label, used: e.used }));
-      add({ id: 'team', name: 'Grok Bot 團隊每週', short: '團隊', used: clamp(t.used), raw: `剩 ${r1(100 - clamp(t.used))}%`,
-        reset: t.reset_at, updated: upd, stale: ageH(upd, now) > A.staleHours, agents: shares.map(e => e.agent_id), top3, src: 'usage.json' });
-    }
+    let top3 = [];   // 2026-12：Grok Bot 停用，團隊共用池不再顯示
     // 2) Codex 獨立額度（小沼王自己回報）
     const ce = codexEntry(u);
     if (ce && root.CodexState) {
@@ -54,27 +46,12 @@
           stale: !fresh, agents: ['codex-xiao-zhaowang'], src: 'usage.json' });
       }
     }
-    // 3) Claude / Gemini 訂閱
-    const s = b.subs;
-    if (s && s.updated_at) {
-      const stale = ageH(s.updated_at, now) > SUBS_STALE_H;
-      const pct = (v, reset) => !num(v) ? null : (reset && ms(reset) <= now ? 0 : clamp(v));
-      if (s.claude && num(s.claude.weekly_pct)) {
-        const p = pct(s.claude.weekly_pct, s.claude.weekly_reset);
-        add({ id: 'claude', name: `Claude ${s.claude.plan || ''} 本週`.replace(/\s+/g, ' '), short: 'Claude', used: p, raw: `剩 ${r1(100 - p)}%`,
-          reset: s.claude.weekly_reset, updated: s.updated_at, stale, agents: [], src: 'subscriptions.json' });
-      }
-      if (s.claude && num(s.claude.session_pct)) {
-        add({ id: 'claude_5h', minor: true, name: 'Claude 五小時', short: 'Claude 5h', used: clamp(s.claude.session_pct),
-          raw: `剩 ${r1(100 - clamp(s.claude.session_pct))}%`, updated: s.updated_at, stale, agents: [], src: 'subscriptions.json' });
-      }
-    }
     // 3b) Antigravity CLI（agy）：預設派工池。agy usage 給的是「剩餘 %」，這裡換成已用 %；重置時間已過 = 0%
     const ag = b.antigravity;
     if (ag && ag.updated_at) {
       const stale = ageH(ag.updated_at, now) > A.staleHours;   // 約每 2 小時同步，沿用 6 小時過期
       const used = (left, reset) => !num(left) ? null : (reset && ms(reset) <= now ? 0 : clamp(100 - left));
-      const grp = [['gemini', 'ag_gemini', 'Gemini', 'AG Gemini'], ['claude_gpt', 'ag_claude', 'Claude/GPT', 'AG Claude/GPT']];
+      const grp = [['gemini', 'ag_gemini', 'Gemini', 'AG Gemini']];   // 2026-12：只顯示 Gemini 額度
       for (const [key, id, label, short] of grp) {
         const g = ag[key]; if (!g) continue;
         for (const [kind, suffix, kname, minor] of [['weekly', '', '每週', false], ['five_hour', '_5h', '五小時', true]]) {
@@ -85,24 +62,12 @@
         }
       }
     }
-    // 4) 量化分析師 OpenAI API（每月硬上限）
-    const o = b.openai;
-    if (o && num(o.monthly_cap_usd)) {
-      const monthReset = ms(o.month_reset_at) <= now;
-      const month = monthReset ? 0 : o.spend_month_usd;
-      const today = (!monthReset && Number.isFinite(ms(o.last_run_at)) && dayKey(ms(o.last_run_at)) === dayKey(now)) ? o.spend_today_usd : 0;
-      const p = clamp(month / o.monthly_cap_usd * 100);
-      add({ id: 'openai', name: 'OpenAI API 本月', short: 'OpenAI', used: p, raw: `$${month.toFixed(2)} / $${o.monthly_cap_usd}`,
-        reset: o.month_reset_at, updated: o.last_run_at, stale: false, today, month, cap: o.monthly_cap_usd,
-        limited: o.last_status === 'rate_limited' || o.last_status === 'insufficient_quota',
-        agents: ['gpt'], src: 'openai.json' });
-    }
     for (const p of pools) p.charging = !!(p.limited || (num(p.used) && p.used >= A.charging));
     // 橫幅等級：只看有數字且不過期的池
     const live = pools.filter(p => num(p.used) && !p.stale);
     const worst = live.slice().sort((x, y) => y.used - x.used)[0] || null;
     const level = !worst ? 'green' : worst.used > A.bannerRed ? 'red' : worst.used >= A.bannerAmber ? 'amber' : 'green';
-    const headroom = live.filter(p => !p.minor && 100 - p.used > A.headroom && ['ag_gemini', 'ag_claude', 'claude'].includes(p.id));
+    const headroom = live.filter(p => !p.minor && 100 - p.used > A.headroom && p.id === 'ag_gemini');
     return { pools, worst, level, staleList: pools.filter(p => p.stale), headroom, top3, now };
   }
 

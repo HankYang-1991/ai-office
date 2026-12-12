@@ -212,7 +212,7 @@
       return rows.join('') || '<div class="u-empty">尚無額度資料</div>';
     }
     if (id === 'xinggui-zhaowang') {
-      const ag = [['ag_gemini', 'Antigravity · Gemini 每週'], ['ag_gemini_5h', 'Antigravity · Gemini 五小時'], ['ag_claude', 'Antigravity · Claude/GPT 每週'], ['ag_claude_5h', 'Antigravity · Claude/GPT 五小時']];
+      const ag = [['ag_gemini', 'Antigravity · Gemini 每週'], ['ag_gemini_5h', 'Antigravity · Gemini 五小時']];
       for (const [pid, label] of ag) if (pools[pid]) rows.push(poolRow(pools[pid], { name: label, meta: pools[pid].reset ? resetMeta(pools[pid].reset, detailed) : '尚未使用' }));
       return rows.join('') || '<div class="u-empty">尚無額度資料</div>';
     }
@@ -238,7 +238,7 @@
     let html = '';
     if (lv === 'red' || lv === 'amber') {
       const red = lv === 'red';
-      const route = built.headroom.map(p => `${p.id === 'ag_gemini' ? 'Antigravity（Gemini）' : p.id === 'ag_claude' ? 'Antigravity（Claude/GPT）' : 'Claude Code'}（剩 ${fmtNum(100 - p.used)}%）`).join(' → ');
+      const route = built.headroom.map(p => `Antigravity（Gemini）（剩 ${fmtNum(100 - p.used)}%）`).join(' → ');
       const consumers = w.id === 'team' && top ? `<span class="ab-seg">前 3 大用量：${top}</span>` : (w.agents && w.agents.length ? `<span class="ab-seg">使用者：${w.agents.map(id => esc((cfgById[id] || { short: id }).short)).join('、')}</span>` : '');
       html = `<div class="ab ${lv}">${rp}<b class="ab-title">${red ? '🔴 額度警戒' : '🟡 額度注意'}</b>
         <span class="ab-seg"><b>${esc(w.name)}</b> 已用 <b>${fmtPct(w.used)}</b>（${esc(w.raw)}）${w.reset ? ` · ${resetMeta(w.reset, true)}` : ''}</span>
@@ -266,28 +266,18 @@
     else hs.innerHTML = `<i class="dot-s ${Live.usageErr && Replay.idx < 0 ? 'warn' : ageH(snapAt) > A.staleHours ? 'old' : 'ok'}"></i>資料快照 <b>${fmtDate(snapAt)}</b>（${fmtAge(snapAt)}）${Live.usageErr && Replay.idx < 0 ? ' · 連線中斷' : ''}`;
     hs.title = '額度 JSON 的快照時間（台北時間）。網站只讀取公開 JSON：唯讀監控，每分鐘自動刷新一次快照。';
     const src = { usage: snapAt, codex: (built.pools.find(p => p.id === 'codex') || {}).updated, subs: B.subs && B.subs.updated_at, ag: B.antigravity && B.antigravity.updated_at, openai: B.openai && B.openai.last_run_at };
-    const bits = [['團隊額度', src.usage], ['Codex', src.codex], ['訂閱', src.subs], ['Antigravity', src.ag], ['OpenAI', src.openai]].filter(x => x[1])
+    const bits = [['Codex', src.codex], ['Antigravity', src.ag]].filter(x => x[1])
       .map(([n, v]) => `<span class="${ageH(v) > A.staleHours && n !== 'OpenAI' ? 'old' : ''}">${n} ${fmtDate(v)}</span>`);
     $('#snapLayers').innerHTML = `<b>資料快照時間</b>${bits.join('')}<em>${Replay.idx >= 0 ? '（回放中）' : `讀取於 ${Live.usageLoadedAt ? fmtT.format(Live.usageLoadedAt) : '—'}`}</em>`;
   }
 
-  // ---------- 額度總覽（6 個池，一律已用 %） ----------
+  // ---------- 額度總覽（Codex 與 Antigravity · Gemini 兩個池，一律已用 %） ----------
   function renderPools(B, built) {
     const pools = Object.fromEntries(built.pools.map(p => [p.id, p]));
     const card = (cls, title, body, extra) => `<div class="pool-card ${cls}">${extra || ''}<div class="pc-head"><b>${title}</b></div>${body}</div>`;
     const out = [];
-    const t = pools.team;
-    if (t) {
-      const u = B.usage, ranked = (u.entries || []).filter(e => e.provider === 'grok-bot' && e.agent_id !== 'team' && e.connected !== false && e.share_pct > 0 && cfgById[e.agent_id]).sort((x, y) => y.share_pct - x.share_pct);
-      out.push(card('team', 'Grok Bot 團隊每週 <span class="muted">全員共用</span>', poolRow(t, { name: '團隊每週額度', big: true }) +
-        `<div class="stack" title="各 Agent 佔團隊用量">${ranked.map(x => `<i style="width:${x.share_pct}%;background:${cfgById[x.agent_id].color}" title="${esc(cfgById[x.agent_id].name)} ${x.share_pct}%"></i>`).join('')}</div>
-         <div class="legend">${ranked.map(x => `<span><i style="background:${cfgById[x.agent_id].color}"></i>${esc(cfgById[x.agent_id].short)} ${x.share_label && String(x.share_label).startsWith('<') ? esc(x.share_label) : fmtNum(x.share_pct)}%</span>`).join('')}</div>`));
-    }
     if (pools.codex) out.push(card('codex', 'Codex <span class="muted">小沼王獨立額度</span>', poolRow(pools.codex, { name: '主要額度' }) + '<div class="u-meta pc-note">Hank 指定時才用</div>'));
     if (pools.ag_gemini || pools.ag_gemini_5h) out.push(card('ag', 'Antigravity · Gemini <span class="muted">星軌沼王 · 預設派工 · agy</span>', poolRow(pools.ag_gemini, { name: '每週' }) + poolRow(pools.ag_gemini_5h, { name: '五小時' })));
-    if (pools.ag_claude || pools.ag_claude_5h) out.push(card('ag', 'Antigravity · Claude/GPT <span class="muted">星軌沼王 · 獨立額度池</span>', poolRow(pools.ag_claude, { name: '每週', meta: pools.ag_claude && !pools.ag_claude.reset ? '尚未使用' : undefined }) + poolRow(pools.ag_claude_5h, { name: '五小時', meta: pools.ag_claude_5h && !pools.ag_claude_5h.reset ? '尚未使用' : undefined })));
-    if (pools.claude || pools.claude_5h) out.push(card('claude', `Claude ${esc((B.subs && B.subs.claude && B.subs.claude.plan) || '')} <span class="muted">訂閱</span>`, poolRow(pools.claude, { name: '本週' }) + poolRow(pools.claude_5h, { name: '五小時' })));
-    if (pools.openai) out.push(card('oai', 'OpenAI API <span class="muted">量化分析師</span>', poolRow(pools.openai, { name: '本月花費', meta: `今日 ${fmtUsd(pools.openai.today)} · ${resetMeta(pools.openai.reset)}` })));
     $('#poolGrid').innerHTML = out.join('');
     $('#usageBadge').hidden = !(B.usage && B.usage.is_demo);
     $('#usageLive').hidden = !!(B.usage && B.usage.is_demo);
