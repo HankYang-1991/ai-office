@@ -2,7 +2,7 @@
   "schema_version": 1,
   "is_demo": false,
   "source": "Grok Bot 用量報告（每小時更新）",
-  "generated_at": "2026-12-14T12:22:13+08:00",
+  "generated_at": "2026-12-14T14:19:42+08:00",
   "updated_by": "澳洲企鵝",
   "team": {
     "provider": "grok-bot",
@@ -24,7 +24,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-14T12:22:13+08:00",
+      "updated_at": "2026-12-14T14:19:42+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -39,7 +39,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-14T12:22:13+08:00",
+      "updated_at": "2026-12-14T14:19:42+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -55,7 +55,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-14T12:22:13+08:00",
+      "updated_at": "2026-12-14T14:19:42+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -105,7 +105,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-14T12:22:13+08:00",
+      "updated_at": "2026-12-14T14:19:42+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -121,15 +121,31 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-14T12:22:13+08:00",
+      "updated_at": "2026-12-14T14:19:42+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
       "agent_id": "jiantou-xiao-zhaowang",
+      "used": 0.45,
+      "share_pct": 14.0,
+      "share_label": "14",
+      "report_name": "尖頭小沼王-音樂家",
+      "connected": true,
+      "note": "佔團隊 Grok Bot 用量 14%；used = 佔團隊每週額度的百分比",
+      "provider": "grok-bot",
+      "window": "weekly",
+      "limit": 100,
+      "unit": "%",
+      "reset_at": "2026-12-19T23:44:00+08:00",
+      "updated_at": "2026-12-14T14:19:42+08:00",
+      "updated_by": "澳洲企鵝"
+    },
+    {
+      "agent_id": "grok-bot",
       "used": 0.48,
       "share_pct": 15.0,
       "share_label": "15",
-      "report_name": "尖頭小沼王-音樂家",
+      "report_name": "Grok Bot",
       "connected": true,
       "note": "佔團隊 Grok Bot 用量 15%；used = 佔團隊每週額度的百分比",
       "provider": "grok-bot",
@@ -137,39 +153,23 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-14T12:22:13+08:00",
-      "updated_by": "澳洲企鵝"
-    },
-    {
-      "agent_id": "grok-bot",
-      "used": 0.42,
-      "share_pct": 13.0,
-      "share_label": "13",
-      "report_name": "Grok Bot",
-      "connected": true,
-      "note": "佔團隊 Grok Bot 用量 13%；used = 佔團隊每週額度的百分比",
-      "provider": "grok-bot",
-      "window": "weekly",
-      "limit": 100,
-      "unit": "%",
-      "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-14T12:22:13+08:00",
+      "updated_at": "2026-12-14T14:19:42+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
       "agent_id": "au-penguin",
-      "used": 0.1,
-      "share_pct": 3.0,
-      "share_label": "3",
+      "used": 0.06,
+      "share_pct": 2.0,
+      "share_label": "2",
       "report_name": "澳洲企鵝🐧-AI 辦公室城市設計師",
       "connected": true,
-      "note": "佔團隊 Grok Bot 用量 3%；used = 佔團隊每週額度的百分比",
+      "note": "佔團隊 Grok Bot 用量 2%；used = 佔團隊每週額度的百分比",
       "provider": "grok-bot",
       "window": "weekly",
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-14T12:22:13+08:00",
+      "updated_at": "2026-12-14T14:19:42+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -184,7 +184,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-14T12:22:13+08:00",
+      "updated_at": "2026-12-14T14:19:42+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -199,7 +199,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-14T12:22:13+08:00",
+      "updated_at": "2026-12-14T14:19:42+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -215,7 +215,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-14T12:22:13+08:00",
+      "updated_at": "2026-12-14T14:19:42+08:00",
       "updated_by": "澳洲企鵝"
     }
   ]
