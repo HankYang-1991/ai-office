@@ -2,12 +2,12 @@
   "schema_version": 1,
   "is_demo": false,
   "source": "Grok Bot 用量報告（每小時更新）",
-  "generated_at": "2026-12-13T22:16:43+08:00",
+  "generated_at": "2026-12-14T08:22:58+08:00",
   "updated_by": "澳洲企鵝",
   "team": {
     "provider": "grok-bot",
     "window": "weekly",
-    "used_pct": 0.8,
+    "used_pct": 1.0,
     "limit": 100,
     "unit": "%",
     "reset_at": "2026-12-19T23:44:00+08:00"
@@ -16,7 +16,7 @@
   "entries": [
     {
       "agent_id": "team",
-      "used": 0.8,
+      "used": 1.0,
       "scope": "team",
       "note": "整個團隊共用的 Grok Bot 每週額度",
       "provider": "grok-bot",
@@ -24,7 +24,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-13T22:16:43+08:00",
+      "updated_at": "2026-12-14T08:22:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -39,7 +39,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-13T22:16:43+08:00",
+      "updated_at": "2026-12-14T08:22:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -54,7 +54,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-13T22:16:43+08:00",
+      "updated_at": "2026-12-14T08:22:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -103,23 +103,23 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-13T22:16:43+08:00",
+      "updated_at": "2026-12-14T08:22:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
       "agent_id": "zhaowang-xiaobao",
-      "used": 0.12,
-      "share_pct": 15.0,
-      "share_label": "15",
+      "used": 0.13,
+      "share_pct": 13.0,
+      "share_label": "13",
       "report_name": "沼王小寶-攝影師",
       "connected": true,
-      "note": "佔團隊 Grok Bot 用量 15%；used = 佔團隊每週額度的百分比",
+      "note": "佔團隊 Grok Bot 用量 13%；used = 佔團隊每週額度的百分比",
       "provider": "grok-bot",
       "window": "weekly",
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-13T22:16:43+08:00",
+      "updated_at": "2026-12-14T08:22:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -134,39 +134,39 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-13T22:16:43+08:00",
+      "updated_at": "2026-12-14T08:22:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
       "agent_id": "grok-bot",
-      "used": 0.15,
-      "share_pct": 19.0,
-      "share_label": "19",
+      "used": 0.27,
+      "share_pct": 27.0,
+      "share_label": "27",
       "report_name": "Grok Bot",
       "connected": true,
-      "note": "佔團隊 Grok Bot 用量 19%；used = 佔團隊每週額度的百分比",
+      "note": "佔團隊 Grok Bot 用量 27%；used = 佔團隊每週額度的百分比",
       "provider": "grok-bot",
       "window": "weekly",
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-13T22:16:43+08:00",
+      "updated_at": "2026-12-14T08:22:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
       "agent_id": "au-penguin",
       "used": 0.08,
-      "share_pct": 10.0,
-      "share_label": "10",
+      "share_pct": 8.0,
+      "share_label": "8",
       "report_name": "澳洲企鵝🐧-AI 辦公室城市設計師",
       "connected": true,
-      "note": "佔團隊 Grok Bot 用量 10%；used = 佔團隊每週額度的百分比",
+      "note": "佔團隊 Grok Bot 用量 8%；used = 佔團隊每週額度的百分比",
       "provider": "grok-bot",
       "window": "weekly",
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-13T22:16:43+08:00",
+      "updated_at": "2026-12-14T08:22:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -181,7 +181,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-13T22:16:43+08:00",
+      "updated_at": "2026-12-14T08:22:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -196,23 +196,23 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-13T22:16:43+08:00",
+      "updated_at": "2026-12-14T08:22:58+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
       "agent_id": "gpt",
-      "used": 0.45,
-      "share_pct": 56.0,
-      "share_label": "56",
+      "used": 0.52,
+      "share_pct": 52.0,
+      "share_label": "52",
       "report_name": "量化分析師",
       "connected": true,
-      "note": "佔團隊 Grok Bot 用量 56%；used = 佔團隊每週額度的百分比",
+      "note": "佔團隊 Grok Bot 用量 52%；used = 佔團隊每週額度的百分比",
       "provider": "grok-bot",
       "window": "weekly",
       "limit": 100,
       "unit": "%",
       "reset_at": "2026-12-19T23:44:00+08:00",
-      "updated_at": "2026-12-13T22:16:43+08:00",
+      "updated_at": "2026-12-14T08:22:58+08:00",
       "updated_by": "澳洲企鵝"
     }
   ]
