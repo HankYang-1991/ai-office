@@ -65,8 +65,8 @@
     if (panel) panel.classList.toggle('wide', current === 'dash' || current === 'girderworks');
     const muteBtn = document.getElementById('arcadeMute');
     if (muteBtn) muteBtn.hidden = current === 'girderworks';
+    if (current === 'girderworks') { loadGwCover(); paintGwBoard(); }   // 先把 GIRDERWORKS 星星同步進排行榜，再畫分頁最佳
     paintTabScores();
-    if (current === 'girderworks') { loadGwCover(); paintGwBoard(); }
     syncMute();
   }
 
