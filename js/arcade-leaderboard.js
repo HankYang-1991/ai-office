@@ -47,7 +47,7 @@
     return m ? `${m[2]}/${m[3]}` : '—';
   }
 
-  function emptyBoards() { return { jump: [], catch: [], dash: [] }; }
+  function emptyBoards() { return { jump: [], catch: [], dash: [], girderworks: [] }; }
 
   function readAll() {
     let data = emptyBoards();
@@ -162,8 +162,38 @@
     [...el.querySelectorAll('.arc-nm')].forEach((n, i) => { n.textContent = rows[i].name; });
   }
 
+  // GIRDERWORKS 在獨立頁面執行，成績存在它自己的 girderworks.save.v1（各關卡最佳星星）。
+  // 這裡把「累積星星總數」同步成 girderworks 榜上目前玩家名稱的一筆紀錄（同一名稱只留一筆，取最高）。
+  const GW_SAVE = 'girderworks.save.v1', GW_MAX_STARS = 36;
+  function girderStars() {
+    try {
+      const sv = JSON.parse(rawGet(GW_SAVE) || 'null');
+      const stars = sv && sv.stars && typeof sv.stars === 'object' ? sv.stars : {};
+      let total = 0, levels = 0;
+      for (const v of Object.values(stars)) { const n = Math.max(0, Math.min(3, Math.floor(Number(v) || 0))); if (n > 0) { total += n; levels++; } }
+      return { stars: Math.min(GW_MAX_STARS, total), levels };
+    } catch (e) { return { stars: 0, levels: 0 }; }
+  }
+  function syncGirderworks() {
+    const g = girderStars();
+    if (!(g.stars > 0)) return g;
+    const data = readAll();
+    const name = getName();
+    const rows = data.girderworks || [];
+    const mine = rows.find(e => e.name === name);
+    if (mine) {
+      if (g.stars > mine.score) { mine.score = g.stars; mine.floor = g.levels; mine.at = nowISO(); writeAll(data); }
+      else if (g.levels !== mine.floor && g.stars === mine.score) { mine.floor = g.levels; writeAll(data); }
+    } else {
+      data.girderworks = rows.concat(normalize({ id: 'gw' + Math.random().toString(36).slice(2, 10), name, score: g.stars, floor: g.levels, character: 'GIRDERWORKS', at: nowISO() }))
+        .sort(sortEntries).slice(0, TOP);
+      writeAll(data);
+    }
+    return g;
+  }
+
   window.ArcadeBoard = {
     DEFAULT_NAME, MAX_LEN, TOP, sanitize, getName, setName, onName, bindNameInput,
-    list, best, bestScore, submit, rename, formatDate, render,
+    list, best, bestScore, submit, rename, formatDate, render, syncGirderworks, girderStars, GW_MAX_STARS,
   };
 })();

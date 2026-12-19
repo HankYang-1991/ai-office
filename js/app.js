@@ -196,13 +196,18 @@
     if (u.is_demo && list.length) {   // 讀不到真實資料時的示範數字（同樣換成已用 %）
       return list.map(e => qRow({ name: `${e.provider} · ${e.window}`, used: e.limit ? e.used / e.limit * 100 : null, raw: `${fmtNum(e.used)} / ${fmtNum(e.limit)} ${esc(e.unit || '')}`, meta: resetMeta(e.reset_at), tag: tag('demo', '示範') })).join('');
     }
-    const team = pools.team, share = list.find(e => e.provider === 'grok-bot' && typeof e.share_pct === 'number' && e.connected !== false);
-    if (share && team) {
-      const label = share.share_label && String(share.share_label).startsWith('<') ? share.share_label + '%' : fmtNum(share.share_pct) + '%';
-      rows.push(qRow({ name: 'Grok Bot 共用池', used: team.used, primary: share.used, mine: share.used, mineColor: cfgById[id] && cfgById[id].color, stale: team.stale,
-        raw: `佔全隊 ${label}`, meta: `池已用 ${fmtPct(team.used)}${detailed ? ' · ' + resetMeta(team.reset, true) : ''}`, aria: `${cfgById[id].name} 佔團隊每週額度`,
-        tag: team.stale ? tag('stale', '資料過期') : '' }));
-    }
+    // 2026-12 團隊額度池不再顯示，但同步仍寫入各成員「佔團隊用量」；這裡以一行文字顯示，卡片與角色詳情共用。
+    const share = list.find(e => e.provider === 'grok-bot' && typeof e.share_pct === 'number' && e.connected !== false);
+    const shareHTML = (() => {
+      if (!u || u.is_demo || !(u.entries || []).some(e => e.agent_id === 'team')) return '';
+      const pct = share ? share.share_pct : 0;
+      const label = share && share.share_label && String(share.share_label).startsWith('<') ? share.share_label + '%' : fmtNum(pct) + '%';
+      const txt = pct > 0 ? '佔團隊用量 <b>' + esc(label) + '</b>' : '本週尚無用量';
+      const team = (u.entries || []).find(e => e.agent_id === 'team');
+      const old = team && team.reset_at && Date.parse(team.reset_at) <= NOW();
+      return '<div class="share-line' + (old ? ' old' : '') + '" title="這位成員佔整個團隊 Grok Bot 每週用量的比例">' + txt + (old ? '<small>上週資料</small>' : '') + '</div>';
+    })();
+    if (shareHTML) rows.push(shareHTML);
     if (id === 'gpt') {
       const p = pools.openai;
       if (p) {
@@ -233,7 +238,16 @@
     const w = built.worst, lv = built.level, replay = Replay.idx >= 0;
     const rp = replay ? `<span class="ab-replay">⏪ 回放 ${fmtDate(B.snapshotAt)}</span>` : '';
     const top = built.top3.map(x => `${esc((cfgById[x.id] || { short: x.id }).short)} ${x.label && String(x.label).startsWith('<') ? esc(x.label) : fmtNum(x.share)}%`).join('、');
-    const stale = built.staleList.filter(p => !p.minor);
+    // Codex 超過 48 小時沒回報：不再佔用頂端橙色警示橫幅，改成旁邊低調的灰色「Codex 未回報」標籤。
+    const longStale = p => p.id === 'codex' && p.stale && ageH(p.updated) > 48;
+    const quiet = built.staleList.filter(p => !p.minor && longStale(p));
+    const stale = built.staleList.filter(p => !p.minor && !longStale(p));
+    const quietEl = $('#quietStatus');
+    if (quietEl) {
+      quietEl.hidden = !quiet.length;
+      quietEl.textContent = quiet.length ? 'Codex 未回報' : '';
+      quietEl.title = quiet.length ? quiet.map(p => 'Codex 額度最後回報：' + fmtDate(p.updated) + '（' + fmtAge(p.updated) + '），等小沼王下次回報').join('') : '';
+    }
     const staleTxt = stale.length ? `⏳ 資料過期：${stale.map(p => `${esc(p.short || p.name)}（${fmtAge(p.updated)}更新）`).join('、')}` : '';
     let html = '';
     if (lv === 'red' || lv === 'amber') {
@@ -353,6 +367,21 @@
     if (selId) renderDetail();
   }
 
+  // ---------- 側欄預設收合（群聊已久未更新）；按「顯示群聊與角色詳情」、點角色或「看群聊」時展開 ----------
+  let sideOpen = false;
+  function setSide(on, focus) {
+    sideOpen = !!on;
+    const sb = $('#sidebar'), lay = sb.closest('.layout'), tg = $('#sideToggle');
+    sb.hidden = !sideOpen;
+    if (lay) lay.classList.toggle('side-collapsed', !sideOpen);
+    if (tg) { tg.hidden = sideOpen; tg.setAttribute('aria-expanded', String(sideOpen)); }
+    const cl = $('#sideClose'); if (cl) cl.setAttribute('aria-expanded', String(sideOpen));
+    if (focus) { if (sideOpen) $('#sideClose').focus({ preventScroll: true }); else if (tg) tg.focus({ preventScroll: true }); }
+  }
+  $('#sideToggle').addEventListener('click', () => { setSide(true); setTab('chat'); });
+  $('#sideClose').addEventListener('click', () => setSide(false, true));
+  setSide(false);
+
   // ---------- 右側分頁：全員群聊｜角色詳情（不再用蓋住地圖的 popover） ----------
   let selId = null;
   function setTab(name, focus) {
@@ -377,7 +406,7 @@
     selId = id;
     tickStatus(true);
     if (!id) { renderDetail(); return; }
-    renderDetail(); setTab('detail');
+    renderDetail(); setSide(true); setTab('detail');
     if (isNarrow()) {
       if (from === 'map') showMapChip(id);
       else $('#sidebar').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -421,7 +450,7 @@
     const b = e.target.closest('[data-pv]'); if (!b || !selId) return;
     const act = b.dataset.pv;
     if (act === 'close') { O.select(null); return; }
-    if (act === 'chat') { setTab('chat'); return; }
+    if (act === 'chat') { setSide(true); setTab('chat'); return; }
     const a = O.byId[selId]; if (a) a.manual = Date.now() + 30000;
     O.setState(selId, act, act === 'working' ? 30 : 20);
   });

@@ -41,6 +41,7 @@
     </div>
     <div class="hstatus">
       <span class="health-pill" id="healthPill" role="status" hidden></span>
+      <span class="quiet-pill" id="quietStatus" hidden></span>
       <span class="datasrc" id="snapStamp">額度資料載入中…</span>
     </div>
   </div>
@@ -72,11 +73,13 @@
       <div id="usageAlert" class="alert" role="status" hidden></div>
       <div id="poolGrid" class="pool-grid"></div>
       <div class="panel-head agents-head"><h2>Agent 狀態</h2><span class="muted">依部門排列 · 點卡片看右側角色詳情</span></div>
+      <button type="button" class="side-toggle" id="sideToggle" aria-expanded="false" aria-controls="sidebar">💬 <span>顯示群聊與角色詳情</span> <span aria-hidden="true">▸</span></button>
       <div id="cards" class="cards"></div>
     </section>
   </section>
 
   <aside class="sidebar" id="sidebar">
+    <div class="side-bar"><button type="button" class="side-toggle side-close" id="sideClose" aria-expanded="true" aria-controls="sidebar">◂ 收合側欄</button></div>
     <div class="tabs" role="tablist" aria-label="側欄">
       <button type="button" role="tab" id="tab-chat" data-tab="chat" aria-selected="true" aria-controls="panel-chat">💬 全員群聊</button>
       <button type="button" role="tab" id="tab-detail" data-tab="detail" aria-selected="false" aria-controls="panel-detail" tabindex="-1">👤 角色詳情</button>
@@ -113,7 +116,7 @@
       </button>
       <button type="button" role="tab" class="arcade-tab" id="tab-girderworks" data-game="girderworks" aria-selected="false" aria-controls="gwPane" tabindex="-1">
         <span class="at-name">GIRDERWORKS</span>
-        <span class="at-best">沙盒</span>
+        <span class="at-best" id="tabBest-girderworks">沙盒</span>
       </button>
     </div>
     <div class="arcade-tools">
@@ -263,11 +266,12 @@
     </div>
     <div class="arcade-pane" id="gwPane" role="tabpanel" aria-labelledby="tab-girderworks" hidden>
       <article class="gw-card">
-        <img src="games/girderworks/thumb.jpg" alt="GIRDERWORKS 封面：一座木鋼橋正在坍塌" width="800" height="450">
+        <img data-src="games/girderworks/thumb.jpg" alt="GIRDERWORKS 封面：一座木鋼橋正在坍塌" width="800" height="450" decoding="async">
         <div class="gw-copy">
           <h3>GIRDERWORKS</h3>
           <p>木頭與鋼材搭橋蓋塔的物理沙盒遊戲，12 個關卡任務、TNT 爆破</p>
           <a class="qj-go" href="games/girderworks/">▶ 開始遊戲</a>
+          <div class="gw-board"><div class="gw-board-head"><b>🏆 前五名排行榜</b><span class="muted">依關卡任務累積星星（最多 36 ★）· 與其他小遊戲共用玩家名稱</span></div><div id="gwBoard" class="arc-board"></div></div>
         </div>
       </article>
     </div>

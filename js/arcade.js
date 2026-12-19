@@ -42,6 +42,18 @@
     });
   }
 
+  function loadGwCover() {   // 封面圖 83KB：只在打開小遊戲時才載入
+    const img = document.querySelector('#gwPane img[data-src]');
+    if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+  }
+  function paintGwBoard() {
+    const B = window.ArcadeBoard, el = document.getElementById('gwBoard');
+    if (!B || !el) return;
+    if (B.syncGirderworks) B.syncGirderworks();
+    B.render(el, 'girderworks', { extra: e => e.floor ? e.floor + ' 關' : '—' });
+    el.querySelectorAll('.arc-sc').forEach(n => { if (!/★/.test(n.textContent)) n.textContent = n.textContent + ' ★'; });
+  }
+
   function syncTabs() {
     ORDER.forEach(id => {
       const tab = document.getElementById('tab-' + id);
@@ -54,6 +66,7 @@
     const muteBtn = document.getElementById('arcadeMute');
     if (muteBtn) muteBtn.hidden = current === 'girderworks';
     paintTabScores();
+    if (current === 'girderworks') { loadGwCover(); paintGwBoard(); }
     syncMute();
   }
 
@@ -77,6 +90,7 @@
     if (open) { if (want !== current) switchTo(want); return; }
     opener = from && from.focus ? from : document.getElementById('gameBtn') || document.activeElement;
     open = true; modal.hidden = false; document.body.classList.add('qj-open');
+    loadGwCover();
     if (window.Office) window.Office.setActive(false);
     current = null;
     switchTo(want);
@@ -165,6 +179,9 @@
     modal.addEventListener('pointerdown', e => { if (e.target === modal && e.pointerType === 'mouse') closeShell(); });
     document.addEventListener('keydown', onKey, true);
     if (window.ArcadeBoard && ArcadeBoard.onName) ArcadeBoard.onName(paintTabScores);
+    window.addEventListener('focus', () => { if (open && current === 'girderworks') { paintGwBoard(); paintTabScores(); } });
+    window.addEventListener('storage', e => { if (open && (!e.key || e.key === 'girderworks.save.v1' || e.key === 'aiOffice.arcadeBoards')) { paintGwBoard(); paintTabScores(); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && open && current === 'girderworks') { paintGwBoard(); paintTabScores(); } });
   }
 
   window.Arcade = {

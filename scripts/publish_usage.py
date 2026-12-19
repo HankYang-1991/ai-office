@@ -167,8 +167,11 @@ def build(report, agents, codex=None):
     except Exception:
         die(f"reset_at 不是 ISO 8601 時間：{reset_at!r}")
     shares = report.get("shares")
-    if not isinstance(shares, dict) or not shares:
-        die("shares 必須是 {bot 名稱: 百分比} 物件")
+    # 每週額度剛重置時報告會給 shares: {}（還沒有任何 bot 的用量），視為全員本週尚無用量。
+    if shares is None and report.get("team_used_pct") in (0, 0.0, "0", "0%"):
+        shares = {}
+    if not isinstance(shares, dict) or (not shares and team != 0):
+        die("shares 必須是 {bot 名稱: 百分比} 物件" + ("" if not isinstance(shares, dict) or shares else "（只有團隊用量為 0% 時才接受空的 shares）"))
     now_dt = dt.datetime.now(TZ).replace(microsecond=0)
     now = now_dt.isoformat()
     base = dict(provider=PROVIDER, window="weekly", limit=100, unit="%", reset_at=reset_at,
