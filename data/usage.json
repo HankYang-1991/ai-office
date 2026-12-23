@@ -75,40 +75,6 @@
       "updated_by": "澳洲企鵝"
     },
     {
-      "agent_id": "codex-xiao-zhaowang",
-      "provider": "openai-codex",
-      "window": "primary",
-      "used": 9.0,
-      "limit": 100,
-      "unit": "%",
-      "reset_at": "2026-12-23T16:15:18+08:00",
-      "updated_at": "2026-12-23T15:55:04+08:00",
-      "updated_by": "codex-小沼王",
-      "connected": true,
-      "scope": "own",
-      "stale": false,
-      "slot": "primary",
-      "reported": true,
-      "note": "OpenAI Codex 獨立額度（不算在團隊額度內）"
-    },
-    {
-      "agent_id": "codex-xiao-zhaowang",
-      "provider": "openai-codex",
-      "window": "secondary",
-      "used": 8.0,
-      "limit": 100,
-      "unit": "%",
-      "reset_at": "2026-12-27T09:52:33+08:00",
-      "updated_at": "2026-12-23T15:55:04+08:00",
-      "updated_by": "codex-小沼王",
-      "connected": true,
-      "scope": "own",
-      "stale": false,
-      "slot": "secondary",
-      "reported": true,
-      "note": "OpenAI Codex 獨立額度（不算在團隊額度內）"
-    },
-    {
       "agent_id": "da-zhaowang",
       "used": 1.85,
       "share_pct": 2.0,
@@ -233,6 +199,40 @@
       "reset_at": "2026-12-26T23:44:00+08:00",
       "updated_at": "2026-12-23T22:26:43+08:00",
       "updated_by": "澳洲企鵝"
+    },
+    {
+      "agent_id": "codex-xiao-zhaowang",
+      "provider": "openai-codex",
+      "window": "primary",
+      "used": 5.0,
+      "limit": 100,
+      "unit": "%",
+      "reset_at": "2026-12-24T03:58:02+08:00",
+      "updated_at": "2026-12-23T23:40:27+08:00",
+      "updated_by": "codex-小沼王",
+      "connected": true,
+      "scope": "own",
+      "stale": false,
+      "slot": "primary",
+      "reported": true,
+      "note": "OpenAI Codex 獨立額度（不算在團隊額度內）"
+    },
+    {
+      "agent_id": "codex-xiao-zhaowang",
+      "provider": "openai-codex",
+      "window": "secondary",
+      "used": 9.0,
+      "limit": 100,
+      "unit": "%",
+      "reset_at": "2026-12-27T09:52:33+08:00",
+      "updated_at": "2026-12-23T23:40:27+08:00",
+      "updated_by": "codex-小沼王",
+      "connected": true,
+      "scope": "own",
+      "stale": false,
+      "slot": "secondary",
+      "reported": true,
+      "note": "OpenAI Codex 獨立額度（不算在團隊額度內）"
     }
   ]
 }
