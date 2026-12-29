@@ -12,7 +12,7 @@
 只發布 claude；gemini 即使出現在輸入裡也會丟棄。只接受允許的欄位：百分比 0–100、帶時區的 ISO 8601 時間（轉成台北 +08:00）、短字串 ≤40 字；其餘欄位丟棄。
 推送需要環境變數 AI_OFFICE_GITHUB_TOKEN（GitHub fine-grained token，ai-office repo Contents: write）。
 """
-import argparse, datetime as dt, json, os, subprocess, sys
+import argparse, datetime as dt, json, os, re, subprocess, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -94,12 +94,59 @@ def sanitize_field(kind, value, label):
     return s
 
 
+# status 只是說明文字：太長時截短，不讓整份發布失敗（其他字串欄位仍維持 40 字上限）
+MAX_STATUS = 160
+
+
+def clean_status(v, label):
+    if not isinstance(v, str):
+        raise InputError(f"{label} 必須是字串：{v!r}")
+    s = " ".join(v.split())   # 換行、連續空白併成一個空白
+    if not s:
+        return None
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in s):
+        raise InputError(f"{label} 含有控制字元")
+    if len(s) > MAX_STATUS:
+        s = s[:MAX_STATUS - 1].rstrip() + "…"
+    return s
+
+
+def pct_from_status(status, pattern):
+    if not isinstance(status, str):
+        return None
+    m = re.search(pattern, status, re.I)
+    return valid_pct(m.group(1)) if m else None
+
+
+def fill_from_status(obj):
+    """百分比欄位缺少時，才從 status 文字裡明確寫出的數字補上（例如「Current session 0%」「This week 12%」）。"""
+    obj = dict(obj)
+    st = obj.get("status")
+    if obj.get("session_pct") is None:
+        p = pct_from_status(st, r"current\s+session\s*[:：]?\s*(\d+(?:\.\d+)?)\s*%")
+        if p is not None:
+            obj["session_pct"] = p
+    if obj.get("weekly_pct") is None:
+        p = pct_from_status(st, r"this\s+week\s*[:：]?\s*(\d+(?:\.\d+)?)\s*%")
+        if p is None:
+            p = pct_from_status(st, r"(\d+(?:\.\d+)?)\s*%\s+of\s+(?:your\s+)?weekly\s+limit")
+        if p is not None:
+            obj["weekly_pct"] = p
+    return obj
+
+
 def sanitize_plan(obj, fields, label):
     if not isinstance(obj, dict):
         raise InputError(f"{label} 必須是物件")
+    obj = fill_from_status(obj)
     out = {}
     for key, kind in fields:
         if key not in obj or obj[key] is None:
+            continue
+        if key == "status":
+            v = clean_status(obj[key], f"{label}.{key}")
+            if v is not None:
+                out[key] = v
             continue
         out[key] = sanitize_field(kind, obj[key], f"{label}.{key}")
     if not any(kind == "pct" and key in out for key, kind in fields):

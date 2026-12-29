@@ -13,7 +13,7 @@ window.OFFICE_CONFIG = {
   usageUrl: 'data/usage.json',      // 共用額度資料來源（所有 Agent 讀寫同一份）
   usagePollSec: 60,                  // 每隔幾秒重新讀取一次
   subscriptionsUrl: 'data/subscriptions.json',  // Hank 的 Claude Pro（Claude Code）訂閱用量
-  subscriptionsStaleHours: 14,       // 來源每日 12:00、21:00 更新，逾約 14 小時標「資料較舊」
+  subscriptionsStaleHours: 18,       // 來源每日 12:00、21:00 更新，最長間隔約 15 小時，留餘裕到 18 小時才標「資料較舊」
   antigravityUrl: 'data/antigravity.json',  // Antigravity CLI（agy）額度：Gemini 與 Claude/GPT 兩份，約每 2 小時同步
   openaiUrl: 'data/openai.json',     // 量化分析師的 API 花費統計（不含提示、輸出或金鑰）
   openaiActiveMin: 10,               // last_run_at 在這幾分鐘內視為工作中
@@ -25,7 +25,7 @@ window.OFFICE_CONFIG = {
   // 角色立繪 / 頭像 / 走路圖 / 背景音樂。檔案載入失敗時會自動退回程式繪製的像素角色、隱藏音樂按鈕。
   //   avatars:   256×256 PNG；portraits：約 512px 高 PNG；walk：精細版 192×320（64×64 格；欄：站立、左腳、右腳；列：下、左、右、上、坐姿為角色+椅子不含桌子）。舊版 96×128（32×32 格、4 列）仍可依圖片尺寸自動辨識。
   assets: (function () {
-    const ids = ['codex-xiao-zhaowang', 'xinggui-zhaowang', 'grok-bot'];   // 2027-01 名單：Claude、Muse 尚無立繪，先用程式繪製的像素角色
+    const ids = ['codex-xiao-zhaowang', 'xinggui-zhaowang', 'grok-bot', 'claude', 'muse'];
     const map = kind => Object.fromEntries(ids.map(id => [id, `assets/characters/${id}-${kind}.png`]));
     return {
       avatars: map('avatar'), portraits: map('portrait'), walk: map('walk'),

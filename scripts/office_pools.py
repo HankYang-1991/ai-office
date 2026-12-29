@@ -12,7 +12,7 @@ REPO = Path(__file__).resolve().parent.parent
 DATA = REPO / "data"
 TZ = dt.timezone(dt.timedelta(hours=8))  # Asia/Taipei
 STALE_HOURS = 6          # usage.json（每 2 小時同步）超過 6 小時算過期
-SUBS_STALE_HOURS = 14    # 訂閱用量一天只更新 2 次（12:00、21:00），沿用網站的 14 小時
+SUBS_STALE_HOURS = 18    # 訂閱用量一天只更新 2 次（12:00、21:00），最長間隔約 15 小時，與網站同樣用 18 小時
 CODEX_STALE_HOURS = 24   # 與 js/codex-state.js 相同
 ACTIVE_HOURS = 6         # 「近期活躍」視窗
 CHARGING = 99

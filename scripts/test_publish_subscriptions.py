@@ -143,6 +143,41 @@ class SanitizeTests(unittest.TestCase):
         self.assertEqual(before, after)
         self.assertEqual(mtime, after_mtime)
 
+    def test_long_status_is_truncated_not_rejected(self):
+        raw = json.loads(json.dumps(SAMPLE))
+        raw["claude"]["status"] = "Current session 2% (Resets at 2:50 PM). This week 3% (day 1 of 7). Fresh week. " + "More detail. " * 20
+        out = sanitize(raw)
+        self.assertLessEqual(len(out["claude"]["status"]), 160)
+        self.assertTrue(out["claude"]["status"].startswith("Current session 2%"))
+        self.assertEqual(out["claude"]["weekly_pct"], 11)
+
+    def test_status_newlines_collapsed(self):
+        raw = json.loads(json.dumps(SAMPLE))
+        raw["claude"]["status"] = "On track\nthis week"
+        self.assertEqual(sanitize(raw)["claude"]["status"], "On track this week")
+
+    def test_long_plan_still_rejected(self):
+        raw = json.loads(json.dumps(SAMPLE))
+        raw["claude"]["plan"] = "P" * 41
+        with self.assertRaisesRegex(InputError, "40"):
+            sanitize(raw)
+
+    def test_missing_pct_filled_from_status(self):
+        raw = json.loads(json.dumps(SAMPLE))
+        del raw["claude"]["session_pct"]
+        del raw["claude"]["weekly_pct"]
+        raw["claude"]["status"] = "Current session 4% (Starts with your first message). This week 12% (day 2 of 7). On track."
+        out = sanitize(raw)
+        self.assertEqual(out["claude"]["session_pct"], 4)
+        self.assertEqual(out["claude"]["weekly_pct"], 12)
+
+    def test_present_pct_not_overridden_by_status(self):
+        raw = json.loads(json.dumps(SAMPLE))
+        raw["claude"]["status"] = "Current session 40%. This week 90%."
+        out = sanitize(raw)
+        self.assertEqual(out["claude"]["session_pct"], 0)
+        self.assertEqual(out["claude"]["weekly_pct"], 11)
+
 
 if __name__ == "__main__":
     unittest.main()

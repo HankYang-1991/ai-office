@@ -67,7 +67,7 @@
   const CLAUDE_FIELDS = { plan: 'str', session_pct: 'pct', session_note: 'str', weekly_pct: 'pct', weekly_reset: 'time', claude_code_weekly_pct: 'pct', status: 'str' };
   const validSubPct = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100 ? v : null;
   const validIso = v => typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : null;
-  const validSubStr = v => typeof v === 'string' && v.length > 0 && v.length <= 40 ? v : null;
+  const validSubStr = v => typeof v === 'string' && v.length > 0 && v.length <= 200 ? v : null;   // status 可能較長，發布時已截短；這裡放寬以免整份訂閱資料被丟掉
   function sanitizeSubPlan(obj, fields) {
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
     const out = {}; let hasPct = false;
@@ -188,48 +188,71 @@
     return qRow(Object.assign({ name: p.name, used: p.used, stale: p.stale, raw: p.raw, meta: resetMeta(p.reset, true), tag: tg }, extra || {}));
   }
 
-  // 每位夥伴卡片上的額度列
+  // 每位夥伴卡片上的額度列（角色詳情共用）
+  // 2026-12-29：不再顯示「佔團隊用量」份額；每位成員只顯示自己真的有的額度，沒有資料就不顯示（不放「尚無額度資料」）。
+  //   Grok Bot＝Grok Bot 每週額度（usage.json 的 team）、codex-小沼王＝Codex 獨立額度、星軌沼王＝Antigravity · Gemini、Claude＝Claude Pro 訂閱、Muse＝沒有資料就不顯示。
   function agentRows(id, B, built, detailed) {
     const pools = Object.fromEntries(built.pools.map(p => [p.id, p]));
     const u = B.usage || { entries: [] }, rows = [];
+    const now = NOW();
     const list = (u.entries || []).filter(e => e.agent_id === id);
-    if (u.is_demo && list.length) {   // 讀不到真實資料時的示範數字（同樣換成已用 %）
-      return list.map(e => qRow({ name: `${e.provider} · ${e.window}`, used: e.limit ? e.used / e.limit * 100 : null, raw: `${fmtNum(e.used)} / ${fmtNum(e.limit)} ${esc(e.unit || '')}`, meta: resetMeta(e.reset_at), tag: tag('demo', '示範') })).join('');
+    if (u.is_demo && u.entries && u.entries.length && B.usageSrc !== 'file') return '';   // 示範數字不顯示在成員卡片上
+    if (id === 'grok-bot') {
+      const t = (u.entries || []).find(e => e.agent_id === 'team');
+      if (t && typeof t.used === 'number' && Number.isFinite(t.used)) {
+        const resetMs = Date.parse(t.reset_at), passed = Number.isFinite(resetMs) && resetMs <= now;
+        const upd = t.updated_at || u.generated_at, ageH = (now - Date.parse(upd)) / 3600e3;
+        const stale = !passed && Number.isFinite(ageH) && ageH > (C.staleHours || 5);
+        const used = passed ? 0 : Math.max(0, Math.min(100, t.used));
+        rows.push(qRow({ name: 'Grok Bot 每週額度', used, stale,
+          tag: stale ? tag('stale', '資料較舊') : '',
+          raw: `剩 ${Math.round((100 - used) * 10) / 10}%`,
+          meta: passed ? '已到重置時間，等下次同步' : resetMeta(t.reset_at, detailed) }));
+      }
+      return rows.join('');
     }
-    // 2026-12 團隊額度池不再顯示，但同步仍寫入各成員「佔團隊用量」；這裡以一行文字顯示，卡片與角色詳情共用。
-    const share = list.find(e => e.provider === 'grok-bot' && typeof e.share_pct === 'number' && e.connected !== false);
-    const shareHTML = (() => {
-      if (!u || u.is_demo || !(u.entries || []).some(e => e.agent_id === 'team')) return '';
-      const pct = share ? share.share_pct : 0;
-      const label = share && share.share_label && String(share.share_label).startsWith('<') ? share.share_label + '%' : fmtNum(pct) + '%';
-      const txt = pct > 0 ? '佔團隊用量 <b>' + esc(label) + '</b>' : '本週尚無用量';
-      const team = (u.entries || []).find(e => e.agent_id === 'team');
-      const old = team && team.reset_at && Date.parse(team.reset_at) <= NOW();
-      return '<div class="share-line' + (old ? ' old' : '') + '" title="這位成員佔整個團隊 Grok Bot 每週用量的比例">' + txt + (old ? '<small>上週資料</small>' : '') + '</div>';
-    })();
-    if (shareHTML) rows.push(shareHTML);
+    if (id === 'claude') {
+      const sb = B.subs, c = sb && sb.claude;
+      if (c) {
+        const stale = (now - Date.parse(sb.updated_at)) / 3600e3 > (C.subscriptionsStaleHours || 18);
+        const plan = c.plan ? ` ${c.plan}` : '';
+        const wk = [['weekly_pct', `Claude${plan} 每週`, c.weekly_reset], ['claude_code_weekly_pct', 'Claude Code 每週', c.weekly_reset]];
+        for (const [k, name, reset] of wk) {
+          if (typeof c[k] !== 'number') continue;
+          const resetMs = Date.parse(reset), passed = Number.isFinite(resetMs) && resetMs <= now;
+          const used = passed ? 0 : c[k];
+          rows.push(qRow({ name, used, stale, tag: stale ? tag('stale', '資料較舊') : '', raw: `剩 ${Math.round((100 - used) * 10) / 10}%`,
+            meta: passed ? '已到重置時間，等下次同步' : resetMeta(reset, detailed) }));
+        }
+        if (typeof c.session_pct === 'number') {
+          rows.push(qRow({ name: 'Claude 五小時', used: c.session_pct, stale, tag: stale ? tag('stale', '資料較舊') : '',
+            raw: `剩 ${Math.round((100 - c.session_pct) * 10) / 10}%`, meta: c.session_note ? esc(c.session_note) : '' }));
+        }
+        if (detailed && rows.length) rows.push(`<div class="u-meta">Claude 訂閱用量更新於 ${fmtDate(sb.updated_at)}（每天 12:00、21:00 同步）</div>`);
+      }
+      return rows.join('');
+    }
     if (id === 'gpt') {
       const p = pools.openai;
       if (p) {
         rows.push(poolRow(p, { name: 'OpenAI API 本月', meta: `今日 ${fmtUsd(p.today)} · ${resetMeta(p.reset, detailed)}`, raw: p.raw }));
         if (detailed && B.openai) rows.push(`<div class="u-meta">${esc(B.openai.model)} · 上次執行 ${fmtDate(B.openai.last_run_at)} · 無每日上限、每月硬上限 $${B.openai.monthly_cap_usd}</div>`);
       }
-      return rows.join('') || '<div class="u-empty">尚無額度資料</div>';
+      return rows.join('');
     }
     if (id === 'xinggui-zhaowang') {
       const ag = [['ag_gemini', 'Antigravity · Gemini 每週'], ['ag_gemini_5h', 'Antigravity · Gemini 五小時']];
       for (const [pid, label] of ag) if (pools[pid]) rows.push(poolRow(pools[pid], { name: label, meta: pools[pid].reset ? resetMeta(pools[pid].reset, detailed) : '尚未使用' }));
-      return rows.join('') || '<div class="u-empty">尚無額度資料</div>';
+      return rows.join('');
     }
-    if (!list.length) return '<div class="u-empty">尚無額度資料</div>';
     if (id === 'codex-xiao-zhaowang') {
       const ce = list.find(e => e.scope === 'own' && (e.slot === 'primary' || e.window === 'primary'));
       if (pools.codex) rows.push(poolRow(pools.codex, { name: 'Codex 獨立額度', meta: pools.codex.stale ? '等小沼王下次回報' : resetMeta(pools.codex.reset, detailed) }));
-      else if (ce) rows.push(`<div class="q-row nc"><div class="q-top"><span class="q-name">Codex 獨立額度</span>${tag('nc', '尚未回報')}</div></div>`);
-      if (detailed && ce) rows.push(`<div class="u-meta">Codex 回報於 ${fmtDate(ce.updated_at)} · 不算在團隊額度內</div>`);
+      if (detailed && ce && pools.codex) rows.push(`<div class="u-meta">Codex 回報於 ${fmtDate(ce.updated_at)} · 不算在團隊額度內</div>`);
+      return rows.join('');
     }
-    for (const e of list) if (e.connected === false && e.scope !== 'own') rows.push(`<div class="q-row nc"><div class="q-top"><span class="q-name">${esc(e.provider)}</span>${tag('nc', '尚未接上')}</div></div>`);
-    return rows.join('') || '<div class="u-empty">尚無額度資料</div>';
+    // 其他成員（例如 Muse）：目前沒有自己的額度資料，就不顯示
+    return '';
   }
 
   // ---------- 頁首警戒橫幅 ----------

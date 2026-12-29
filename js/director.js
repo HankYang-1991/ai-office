@@ -73,7 +73,8 @@
       if (snapActive.has(a.id) && !s.active && !s.hot) { s.active = true; s.reasons.push(bundle.activeOverride ? '快照記錄為活躍' : '團隊額度份額近期有增加'); }
       if (chatActive.has(a.id)) { s.active = true; s.reasons.push('群聊 6 小時內有發言'); }
       if (!deltasKnown && !bundle.activeOverride && !s.active && !s.hot && sh && sh.share_pct >= 8) { s.active = true; s.reasons.push(`本週佔團隊用量 ${sh.share_pct}%（前段）`); }
-      if ((sh && sh.share_pct > 25) || poolMax > A.critical) { s.load = true; s.reasons.push(sh && sh.share_pct > 25 ? `本週佔團隊 ${sh.share_pct}%，高負載` : `額度池已用 ${Math.round(poolMax)}%`); }
+      // 2026-12-29：拿掉「佔團隊份額 > 25% 就標高負載」（份額高不等於額度吃緊）；只在自己的額度池超過臨界值時才標
+      if (poolMax > A.critical) { s.load = true; s.reasons.push(`額度池已用 ${Math.round(poolMax)}%`); }
       if (s.charging) s.reasons.push('額度池滿載／限流，休息充電');
       if (!s.reasons.length) s.reasons.push('近期沒有活動紀錄 → 自主巡遊');
       out[a.id] = s;
