@@ -25,7 +25,7 @@ window.OFFICE_CONFIG = {
   // 角色立繪 / 頭像 / 走路圖 / 背景音樂。檔案載入失敗時會自動退回程式繪製的像素角色、隱藏音樂按鈕。
   //   avatars:   256×256 PNG；portraits：約 512px 高 PNG；walk：精細版 192×320（64×64 格；欄：站立、左腳、右腳；列：下、左、右、上、坐姿為角色+椅子不含桌子）。舊版 96×128（32×32 格、4 列）仍可依圖片尺寸自動辨識。
   assets: (function () {
-    const ids = ['codex-xiao-zhaowang', 'xinggui-zhaowang'];   // 2027-01 名單：Claude、Muse 尚無立繪，先用程式繪製的像素角色
+    const ids = ['codex-xiao-zhaowang', 'xinggui-zhaowang', 'grok-bot'];   // 2027-01 名單：Claude、Muse 尚無立繪，先用程式繪製的像素角色
     const map = kind => Object.fromEntries(ids.map(id => [id, `assets/characters/${id}-${kind}.png`]));
     return {
       avatars: map('avatar'), portraits: map('portrait'), walk: map('walk'),
@@ -141,7 +141,7 @@ window.OFFICE_CONFIG = {
     { type: 'poolrack', x: 39, y: 31, w: 2, h: 2, pool: 'codex' },
     { type: 'poolrack', x: 42, y: 31, w: 2, h: 2, pool: 'ag_gemini' },
     { type: 'opsconsole', x: 51, y: 31, w: 3, h: 1 },
-    { type: 'desk', x: 36, y: 35, w: 3, h: 1, deco: 'blueprint' },
+    { type: 'desk', x: 36, y: 35, w: 3, h: 1, deco: 'blueprint', owner: 'grok-bot' },
     { type: 'desk', x: 42, y: 35, w: 3, h: 1, deco: 'pc2', owner: 'muse' },
     { type: 'cabinet', x: 51, y: 36, w: 2, h: 1 },
     { type: 'plant', x: 32, y: 37, w: 1, h: 1 },
@@ -173,7 +173,7 @@ window.OFFICE_CONFIG = {
   // Agent：kind = human | blob | robot | penguin | sparkle | knot | candle；seat = 座位格（在書桌下方）
   // accessories: tie, glasses, beret, camera, headphones, spike, hardhat, pencil, sparkle, knot, candle
   // 量化分析師（id 仍為 gpt，已上線後不改 id）目前用程序化 K 線造型；之後若有 gpt-avatar/portrait/walk.png，再把 'gpt' 加進上方 assets ids。
-  // 2027-01 起成員：Claude、Muse、Codex 小沼王、Antigravity（星軌沼王）
+  // 2027-01 起成員：Claude、Muse、Codex 小沼王、Antigravity（星軌沼王）；2026-12-29 Hank 決定加回 Grok Bot
   agents: [
     { id: 'claude', name: 'Claude', role: '總管：發票歸檔、Mizue 空位查詢、網站維護', short: 'Claude', zone: 'code',
       kind: 'robot', color: '#d97757', accessories: ['sparkle'],
@@ -187,6 +187,12 @@ window.OFFICE_CONFIG = {
       seat: [43, 36], weights: { working: 0.6, meeting: 0.2, idle: 0.2 },
       intro: '目前沒有固定的例行工作，Hank 有新任務時由我接手。',
       reply: '收到，這件新任務我來做。' },
+    { id: 'grok-bot', name: 'Grok Bot', role: '通用助理', short: 'Grok Bot', zone: 'ops',
+      kind: 'robot', color: '#e8e8e8', accessories: [],
+      dept: 'hub', icon: 'search', pools: ['team'],
+      seat: [37, 36], weights: { working: 0.5, meeting: 0.3, idle: 0.2 },
+      intro: '查資料、整理重點、跑腿，什麼都可以找我。原本的發票整理、空位查詢和網站維護，現在由總管 Claude 負責。',
+      reply: '我先幫大家查資料、整理重點。' },
     { id: 'codex-xiao-zhaowang', name: 'codex-小沼王', role: '程式開發', short: '小沼王', zone: 'code',
       kind: 'blob', color: '#6fb7e8', accent: '#3d7fb0', accessories: ['glasses'],
       dept: 'code', icon: 'code', pools: ['team', 'codex'],

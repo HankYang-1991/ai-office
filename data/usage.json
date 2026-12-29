@@ -13,7 +13,6 @@
     "reset_at": "2027-01-02T23:44:00+08:00"
   },
   "unmapped_shares": {
-    "Grok Bot": 58.0,
     "大沼王-漫畫家": 25.0,
     "量化分析師": 7.0,
     "澳洲企鵝🐧-AI 辦公室城市設計師": 5.0,
@@ -57,6 +56,22 @@
       "share_label": "0",
       "connected": true,
       "note": "本週報告中沒有用量",
+      "provider": "grok-bot",
+      "window": "weekly",
+      "limit": 100,
+      "unit": "%",
+      "reset_at": "2027-01-02T23:44:00+08:00",
+      "updated_at": "2026-12-29T12:24:52+08:00",
+      "updated_by": "澳洲企鵝"
+    },
+    {
+      "agent_id": "grok-bot",
+      "used": 8.99,
+      "share_pct": 58.0,
+      "share_label": "58",
+      "report_name": "Grok Bot",
+      "connected": true,
+      "note": "佔團隊 Grok Bot 用量 58%；used = 佔團隊每週額度的百分比",
       "provider": "grok-bot",
       "window": "weekly",
       "limit": 100,
