@@ -2,12 +2,12 @@
   "schema_version": 1,
   "is_demo": false,
   "source": "Grok Bot 用量報告（每小時更新）",
-  "generated_at": "2026-12-29T10:15:41+08:00",
+  "generated_at": "2026-12-29T12:24:52+08:00",
   "updated_by": "澳洲企鵝",
   "team": {
     "provider": "grok-bot",
     "window": "weekly",
-    "used_pct": 15.3,
+    "used_pct": 15.5,
     "limit": 100,
     "unit": "%",
     "reset_at": "2027-01-02T23:44:00+08:00"
@@ -24,7 +24,7 @@
   "entries": [
     {
       "agent_id": "team",
-      "used": 15.3,
+      "used": 15.5,
       "scope": "team",
       "note": "整個團隊共用的 Grok Bot 每週額度",
       "provider": "grok-bot",
@@ -32,7 +32,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2027-01-02T23:44:00+08:00",
-      "updated_at": "2026-12-29T10:15:41+08:00",
+      "updated_at": "2026-12-29T12:24:52+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -47,7 +47,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2027-01-02T23:44:00+08:00",
-      "updated_at": "2026-12-29T10:15:41+08:00",
+      "updated_at": "2026-12-29T12:24:52+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -62,7 +62,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2027-01-02T23:44:00+08:00",
-      "updated_at": "2026-12-29T10:15:41+08:00",
+      "updated_at": "2026-12-29T12:24:52+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -111,7 +111,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2027-01-02T23:44:00+08:00",
-      "updated_at": "2026-12-29T10:15:41+08:00",
+      "updated_at": "2026-12-29T12:24:52+08:00",
       "updated_by": "澳洲企鵝"
     }
   ]
