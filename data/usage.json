@@ -2,7 +2,7 @@
   "schema_version": 1,
   "is_demo": false,
   "source": "Grok Bot 用量報告（每小時更新）",
-  "generated_at": "2026-12-30T10:17:55+08:00",
+  "generated_at": "2026-12-30T12:20:26+08:00",
   "updated_by": "澳洲企鵝",
   "team": {
     "provider": "grok-bot",
@@ -16,7 +16,7 @@
     "大沼王-漫畫家": 20.0,
     "澳洲企鵝🐧-AI 辦公室城市設計師": 20.0,
     "量化分析師": 7.0,
-    "沼王小寶-攝影師": 3.0,
+    "沼王小寶-攝影師": 2.0,
     "尖頭小沼王-音樂家": 2.0,
     "小主人-電機繪圖專家": 0.5
   },
@@ -31,7 +31,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2027-01-02T23:44:00+08:00",
-      "updated_at": "2026-12-30T10:17:55+08:00",
+      "updated_at": "2026-12-30T12:20:26+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -46,7 +46,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2027-01-02T23:44:00+08:00",
-      "updated_at": "2026-12-30T10:17:55+08:00",
+      "updated_at": "2026-12-30T12:20:26+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -61,23 +61,23 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2027-01-02T23:44:00+08:00",
-      "updated_at": "2026-12-30T10:17:55+08:00",
+      "updated_at": "2026-12-30T12:20:26+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
       "agent_id": "grok-bot",
-      "used": 9.22,
-      "share_pct": 48.0,
-      "share_label": "48",
+      "used": 9.41,
+      "share_pct": 49.0,
+      "share_label": "49",
       "report_name": "Grok Bot",
       "connected": true,
-      "note": "佔團隊 Grok Bot 用量 48%；used = 佔團隊每週額度的百分比",
+      "note": "佔團隊 Grok Bot 用量 49%；used = 佔團隊每週額度的百分比",
       "provider": "grok-bot",
       "window": "weekly",
       "limit": 100,
       "unit": "%",
       "reset_at": "2027-01-02T23:44:00+08:00",
-      "updated_at": "2026-12-30T10:17:55+08:00",
+      "updated_at": "2026-12-30T12:20:26+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -126,7 +126,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2027-01-02T23:44:00+08:00",
-      "updated_at": "2026-12-30T10:17:55+08:00",
+      "updated_at": "2026-12-30T12:20:26+08:00",
       "updated_by": "澳洲企鵝"
     }
   ]
