@@ -2,12 +2,12 @@
   "schema_version": 1,
   "is_demo": false,
   "source": "Grok Bot 用量報告（每小時更新）",
-  "generated_at": "2026-12-31T14:16:38+08:00",
+  "generated_at": "2026-12-31T16:19:03+08:00",
   "updated_by": "澳洲企鵝",
   "team": {
     "provider": "grok-bot",
     "window": "weekly",
-    "used_pct": 21.1,
+    "used_pct": 39.8,
     "limit": 100,
     "unit": "%",
     "reset_at": "2027-01-02T23:44:00+08:00"
@@ -15,15 +15,16 @@
   "unmapped_shares": {
     "澳洲企鵝🐧-AI 辦公室城市設計師": 19.0,
     "大沼王-漫畫家": 19.0,
-    "量化分析師": 8.0,
+    "量化分析師": 9.0,
     "沼王小寶-攝影師": 3.0,
     "尖頭小沼王-音樂家": 2.0,
-    "小主人-電機繪圖專家": 0.5
+    "小主人-電機繪圖專家": 0.5,
+    "Deleted bots, group chats and other people's bots": 0.5
   },
   "entries": [
     {
       "agent_id": "team",
-      "used": 21.1,
+      "used": 39.8,
       "scope": "team",
       "note": "整個團隊共用的 Grok Bot 每週額度",
       "provider": "grok-bot",
@@ -31,7 +32,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2027-01-02T23:44:00+08:00",
-      "updated_at": "2026-12-31T14:16:38+08:00",
+      "updated_at": "2026-12-31T16:19:03+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -46,7 +47,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2027-01-02T23:44:00+08:00",
-      "updated_at": "2026-12-31T14:16:38+08:00",
+      "updated_at": "2026-12-31T16:19:03+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -61,23 +62,23 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2027-01-02T23:44:00+08:00",
-      "updated_at": "2026-12-31T14:16:38+08:00",
+      "updated_at": "2026-12-31T16:19:03+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
       "agent_id": "grok-bot",
-      "used": 10.34,
-      "share_pct": 49.0,
-      "share_label": "49",
+      "used": 19.1,
+      "share_pct": 48.0,
+      "share_label": "48",
       "report_name": "Grok Bot",
       "connected": true,
-      "note": "佔團隊 Grok Bot 用量 49%；used = 佔團隊每週額度的百分比",
+      "note": "佔團隊 Grok Bot 用量 48%；used = 佔團隊每週額度的百分比",
       "provider": "grok-bot",
       "window": "weekly",
       "limit": 100,
       "unit": "%",
       "reset_at": "2027-01-02T23:44:00+08:00",
-      "updated_at": "2026-12-31T14:16:38+08:00",
+      "updated_at": "2026-12-31T16:19:03+08:00",
       "updated_by": "澳洲企鵝"
     },
     {
@@ -126,7 +127,7 @@
       "limit": 100,
       "unit": "%",
       "reset_at": "2027-01-02T23:44:00+08:00",
-      "updated_at": "2026-12-31T14:16:38+08:00",
+      "updated_at": "2026-12-31T16:19:03+08:00",
       "updated_by": "澳洲企鵝"
     }
   ]
