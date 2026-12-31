@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-31T12:10:49+08:00",
+  "updated_at": "2026-12-31T21:16:21+08:00",
   "claude": {
     "plan": "Pro",
-    "session_pct": 13,
-    "weekly_pct": 36,
+    "session_pct": 27,
+    "weekly_pct": 54,
     "weekly_reset": "2027-01-03T23:00:00+08:00",
     "claude_code_weekly_pct": 0,
-    "status": "Current session 13% (Resets at 12:20 PM). This week 36% (day 4 of 7). On track. You should reach Sunday’s reset with room to spare."
+    "status": "Current session 27% (Resets Fri 1:00 AM). This week 54% (day 4 of 7). On track. You should reach Sunday’s reset with room to spare."
   }
 }
