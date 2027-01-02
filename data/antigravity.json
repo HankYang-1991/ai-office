@@ -1,16 +1,16 @@
 {
-  "updated_at": "2027-01-02T08:22:04+08:00",
+  "updated_at": "2027-01-02T10:17:52+08:00",
   "plan": "Google AI Pro",
   "gemini": {
     "weekly_left_pct": 100,
     "weekly_reset": "2027-01-07T03:44:00+08:00",
     "five_hour_left_pct": 100,
-    "five_hour_reset": "2027-01-02T13:22:04+08:00"
+    "five_hour_reset": "2027-01-02T15:17:52+08:00"
   },
   "claude_gpt": {
-    "weekly_left_pct": 51,
+    "weekly_left_pct": 43,
     "weekly_reset": "2027-01-03T08:31:55+08:00",
-    "five_hour_left_pct": 100,
-    "five_hour_reset": null
+    "five_hour_left_pct": 85,
+    "five_hour_reset": "2027-01-02T13:30:17+08:00"
   }
 }
